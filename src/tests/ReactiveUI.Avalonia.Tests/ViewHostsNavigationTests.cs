@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
 using Avalonia.Controls;
 using Avalonia.Rendering;
 
@@ -603,11 +604,13 @@ public class ViewHostsNavigationTests
 
         /// <summary>Raises the attached-to-visual-tree hook.</summary>
         /// <param name="source">The presentation source.</param>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Attach(IPresentationSource source) =>
             OnAttachedToVisualTree(new(this, source));
 
         /// <summary>Raises the detached-from-visual-tree hook.</summary>
         /// <param name="source">The presentation source.</param>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Detach(IPresentationSource source) =>
             OnDetachedFromVisualTree(new(this, source));
     }
@@ -620,11 +623,13 @@ public class ViewHostsNavigationTests
 
         /// <summary>Raises the attached-to-visual-tree hook.</summary>
         /// <param name="source">The presentation source.</param>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Attach(IPresentationSource source) =>
             OnAttachedToVisualTree(new(this, source));
 
         /// <summary>Raises the detached-from-visual-tree hook.</summary>
         /// <param name="source">The presentation source.</param>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Detach(IPresentationSource source) =>
             OnDetachedFromVisualTree(new(this, source));
     }
@@ -646,6 +651,7 @@ public class ViewHostsNavigationTests
         IViewFor? IViewLocator.ResolveView(object? viewModel, string? contract) =>
             IsMatch(contract) ? _view : null;
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         [System.Diagnostics.CodeAnalysis.RequiresDynamicCode("Test locator implementation mirrors the runtime-type service lookup.")]
         IViewFor? IViewLocator.ResolveViewUnsafe(object? viewModel, string? contract) =>
             ((IViewLocator)this).ResolveView(viewModel, contract);
@@ -653,6 +659,7 @@ public class ViewHostsNavigationTests
         /// <summary>Returns whether the requested contract matches this locator.</summary>
         /// <param name="contract">The requested contract.</param>
         /// <returns><see langword="true"/> when the contract matches; otherwise, <see langword="false"/>.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private bool IsMatch(string? contract) =>
             string.Equals(_contract, contract, StringComparison.Ordinal);
     }

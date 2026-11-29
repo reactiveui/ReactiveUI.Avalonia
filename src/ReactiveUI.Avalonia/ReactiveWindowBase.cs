@@ -29,7 +29,7 @@ public class ReactiveWindowBase : Window, IViewFor
     protected ReactiveWindowBase()
     {
         _isValidViewModelValue = IsValidViewModelValue;
-        ViewModelPropertySync.ForwardActivation(this, ViewModelProperty);
+        _ = this.WhenActivated(this.GetObservable(ViewModelProperty));
     }
 
     /// <inheritdoc/>

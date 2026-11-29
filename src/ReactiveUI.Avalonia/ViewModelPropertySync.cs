@@ -22,6 +22,7 @@ internal static class ViewModelPropertySync
     /// <typeparam name="TValue">The view model property's value type.</typeparam>
     /// <param name="view">The view to activate with.</param>
     /// <param name="viewModelProperty">The view's view model property.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal static void ForwardActivation<TView, TValue>(TView view, StyledProperty<TValue?> viewModelProperty)
         where TView : AvaloniaObject, IActivatableView
         where TValue : class

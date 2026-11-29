@@ -29,7 +29,7 @@ public class ReactiveUserControlBase : UserControl, IViewFor
     protected ReactiveUserControlBase()
     {
         _isValidViewModelValue = IsValidViewModelValue;
-        ViewModelPropertySync.ForwardActivation(this, ViewModelProperty);
+        _ = this.WhenActivated(this.GetObservable(ViewModelProperty));
     }
 
     /// <inheritdoc/>

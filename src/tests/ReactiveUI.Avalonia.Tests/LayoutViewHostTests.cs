@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Templates;
@@ -304,14 +305,17 @@ public class LayoutViewHostTests
         }
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         IViewFor? IViewLocator.ResolveView<TViewModel>(TViewModel viewModel, string? contract) =>
             Resolve(viewModel);
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         IViewFor? IViewLocator.ResolveView(object? viewModel, string? contract) =>
             Resolve(viewModel);
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         [System.Diagnostics.CodeAnalysis.RequiresDynamicCode("Test locator implementation mirrors the runtime-type service lookup.")]
         IViewFor? IViewLocator.ResolveViewUnsafe(object? viewModel, string? contract) =>
             ((IViewLocator)this).ResolveView(viewModel, contract);
