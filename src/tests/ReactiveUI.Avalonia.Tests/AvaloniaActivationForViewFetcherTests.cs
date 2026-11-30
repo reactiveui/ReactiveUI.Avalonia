@@ -8,7 +8,7 @@ using Avalonia.Controls;
 namespace ReactiveUI.Avalonia.Tests;
 
 /// <summary>Tests for the AvaloniaActivationForViewFetcher activation behavior.</summary>
-public class AvaloniaActivationForViewFetcherTests
+public partial class AvaloniaActivationForViewFetcherTests
 {
     /// <summary>Verifies that GetAffinityForView returns a positive value for Control types.</summary>
     /// <returns>A task representing the asynchronous test operation.</returns>
