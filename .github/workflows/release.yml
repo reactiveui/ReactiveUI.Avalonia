@@ -52,7 +52,7 @@ jobs:
       # versionOverride wins: when it's set, force bump empty so the two version
       # selectors can't collide (the reusable workflow rejects both at once).
       bump: ${{ inputs.versionOverride != '' && '' || inputs.bump }}
-      preRelease: ${{ inputs.channel != 'none' && inputs.channel || '' }}
+      preRelease: ${{ inputs.versionOverride == '' && inputs.channel != 'none' && inputs.channel || '' }}
       versionOverride: ${{ inputs.versionOverride }}
       sourceRef: ${{ inputs.sourceRef }}
     secrets:
