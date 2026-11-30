@@ -5,7 +5,7 @@
     <IsTestProject>$(MSBuildProjectName.Contains('Tests'))</IsTestProject>
     <DebugType>embedded</DebugType>
     <Authors>ReactiveUI and Avalonia Teams, and Contributors</Authors>
-    <Copyright>Copyright (c) 2019-$([System.DateTime]::Now.ToString(`yyyy`)) ReactiveUI and Avalonia Teams, and Contributors</Copyright>
+    <Copyright>Copyright (c) ReactiveUI and Contributors</Copyright>
     <PackageIcon>logo.png</PackageIcon>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
