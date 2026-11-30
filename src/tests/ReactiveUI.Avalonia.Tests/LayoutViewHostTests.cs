@@ -11,7 +11,7 @@ using Splat;
 namespace ReactiveUI.Avalonia.Tests;
 
 /// <summary>Tests for LayoutViewHost layout resolution, reuse and release.</summary>
-public class LayoutViewHostTests
+public partial class LayoutViewHostTests
 {
     /// <summary>The default content used by the hosts under test.</summary>
     private const string DefaultContentValue = "default";
