@@ -2,6 +2,7 @@
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Controls;
 using Splat;
@@ -232,6 +233,7 @@ public class AppBuilderExtensionsRegistrationTests
     /// <summary>Invokes the private CreateView method and preserves the thrown exception type.</summary>
     /// <param name="viewType">The type to create.</param>
     /// <returns>The created view instance.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static object InvokeCreateView(Type viewType) => ViewRegistrar.CreateView(viewType);
 
     /// <summary>Counts the services registered for a type.</summary>

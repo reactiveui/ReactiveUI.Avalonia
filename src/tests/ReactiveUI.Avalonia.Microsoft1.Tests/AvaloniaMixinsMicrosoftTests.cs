@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 ReactiveUI Association Incorporated. All rights reserved.
 // ReactiveUI Association Incorporated licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.CompilerServices;
 using Avalonia;
 using ReactiveUI.Avalonia.Splat;
 using ReactiveUI.Builder;
@@ -43,9 +44,11 @@ public class AvaloniaMixinsMicrosoftTests
     private sealed class DummyResolver : IDependencyResolver
     {
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public object? GetService(Type? serviceType) => null;
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public object? GetService(Type? serviceType, string? contract) => null;
 
         /// <inheritdoc/>
@@ -58,6 +61,7 @@ public class AvaloniaMixinsMicrosoftTests
         public IEnumerable<object> GetServices(Type? serviceType) => [];
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public IEnumerable<object> GetServices(Type? serviceType, string? contract) => GetServices(serviceType);
 
         /// <inheritdoc/>
@@ -85,15 +89,19 @@ public class AvaloniaMixinsMicrosoftTests
         }
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool HasRegistration(Type? serviceType) => false;
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool HasRegistration(Type? serviceType, string? contract) => false;
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool HasRegistration<T>() => HasRegistration(typeof(T));
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool HasRegistration<T>(string? contract) => HasRegistration(typeof(T), contract);
 
         /// <inheritdoc/>
@@ -107,39 +115,47 @@ public class AvaloniaMixinsMicrosoftTests
         }
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Register<T>(Func<T?> factory) => Register(() => factory(), typeof(T));
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Register<T>(Func<T?> factory, string? contract) => Register(() => factory(), typeof(T), contract);
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Register<TService, TImplementation>()
             where TService : class
             where TImplementation : class, TService, new() =>
             Register(static () => new TImplementation(), typeof(TService));
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Register<TService, TImplementation>(string? contract)
             where TService : class
             where TImplementation : class, TService, new() =>
             Register(static () => new TImplementation(), typeof(TService), contract);
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void RegisterConstant<T>(T? value)
             where T : class =>
             Register(() => value, typeof(T));
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void RegisterConstant<T>(T? value, string? contract)
             where T : class =>
             Register(() => value, typeof(T), contract);
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void RegisterLazySingleton<T>(Func<T?> valueFactory)
             where T : class =>
             Register(() => valueFactory(), typeof(T));
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void RegisterLazySingleton<T>(Func<T?> valueFactory, string? contract)
             where T : class =>
             Register(() => valueFactory(), typeof(T), contract);
@@ -155,9 +171,11 @@ public class AvaloniaMixinsMicrosoftTests
         }
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void UnregisterCurrent<T>() => UnregisterCurrent(typeof(T));
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void UnregisterCurrent<T>(string? contract) => UnregisterCurrent(typeof(T), contract);
 
         /// <inheritdoc/>
@@ -171,21 +189,27 @@ public class AvaloniaMixinsMicrosoftTests
         }
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void UnregisterAll<T>() => UnregisterAll(typeof(T));
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void UnregisterAll<T>(string? contract) => UnregisterAll(typeof(T), contract);
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public IDisposable ServiceRegistrationCallback(Type serviceType, Action<IDisposable> callback) => EmptyDisposable.Instance;
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public IDisposable ServiceRegistrationCallback(Type serviceType, string? contract, Action<IDisposable> callback) => EmptyDisposable.Instance;
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public IDisposable ServiceRegistrationCallback<T>(Action<IDisposable> callback) => ServiceRegistrationCallback(typeof(T), callback);
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public IDisposable ServiceRegistrationCallback<T>(string? contract, Action<IDisposable> callback) => ServiceRegistrationCallback(typeof(T), contract, callback);
 
         /// <inheritdoc/>

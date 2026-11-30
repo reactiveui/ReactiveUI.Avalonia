@@ -4,6 +4,7 @@
 using System.Linq.Expressions;
 using System.Reflection;
 using System.Reflection.Emit;
+using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
@@ -44,34 +45,40 @@ public partial class ReactiveShimFullCoverageTests
     /// <summary>Invokes the private view factory used by assembly view registration.</summary>
     /// <param name="viewType">The view type to create.</param>
     /// <returns>The created view instance.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static object InvokePrivateCreateView(Type viewType) => ViewRegistrar.CreateView(viewType);
 
     /// <summary>Invokes the private Activator-based view factory.</summary>
     /// <param name="viewType">The view type to create.</param>
     /// <returns>The created view instance.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static object InvokePrivateCreateViewWithActivator(Type viewType) => ViewRegistrar.CreateViewWithActivator(viewType);
 
     /// <summary>Invokes the private resolver-failure fallback view factory.</summary>
     /// <param name="viewType">The view type to create.</param>
     /// <returns>The created view instance.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static object InvokePrivateCreateViewAfterResolutionFailure(Type viewType) =>
         ViewRegistrar.CreateViewAfterResolutionFailure(viewType, new InvalidOperationException("expected"));
 
     /// <summary>Invokes the private view-contract attribute helper.</summary>
     /// <param name="viewType">The view type to inspect.</param>
     /// <returns>The reflected contract value.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static string? InvokePrivateGetViewContract(Type viewType) => ViewRegistrar.GetViewContract(viewType);
 
     /// <summary>Invokes the private entry-assembly view registration helper.</summary>
     /// <param name="builder">The builder instance.</param>
     /// <param name="entryAssembly">The entry assembly.</param>
     /// <returns>The returned builder.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static AppBuilder InvokePrivateRegisterReactiveUIViewsFromEntryAssembly(AppBuilder builder, Assembly? entryAssembly) =>
         AppBuilderExtensions.RegisterReactiveUIViewsFromEntryAssembly(builder, entryAssembly);
 
     /// <summary>Invokes the private guarded view registration helper.</summary>
     /// <param name="resolver">The resolver instance.</param>
     /// <param name="assemblies">The assemblies to scan.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void InvokePrivateRegisterReactiveUIViews(IMutableDependencyResolver? resolver, Assembly[]? assemblies) =>
         ViewRegistrar.RegisterViews(resolver, assemblies);
 
@@ -81,6 +88,7 @@ public partial class ReactiveShimFullCoverageTests
     /// <param name="containerFactory">The container factory.</param>
     /// <param name="containerConfig">The container configuration action.</param>
     /// <param name="dependencyResolverFactory">The dependency resolver factory.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void InvokePrivateConfigureReactiveUIDIContainer<TContainer>(
         IMutableDependencyResolver? resolver,
         Func<TContainer> containerFactory,
@@ -178,6 +186,14 @@ public partial class ReactiveShimFullCoverageTests
         return (window, source!);
     }
 
+    /// <summary>Container for a view-contract-shaped attribute that exposes no Contract property.</summary>
+    public static class NoContractAttributeContainer
+    {
+        /// <summary>Attribute with the expected type name and no Contract property.</summary>
+        [AttributeUsage(AttributeTargets.Class, Inherited = false, AllowMultiple = false)]
+        public sealed class ViewContractAttribute : Attribute;
+    }
+
     /// <summary>Attribute to specify a view contract name.</summary>
     /// <param name="contract">The contract name.</param>
     [AttributeUsage(AttributeTargets.Class, Inherited = false, AllowMultiple = false)]
@@ -185,17 +201,6 @@ public partial class ReactiveShimFullCoverageTests
     {
         /// <summary>Gets the contract name.</summary>
         public string Contract { get; } = contract;
-    }
-
-    /// <summary>Container for a view-contract-shaped attribute that exposes no Contract property.</summary>
-    public sealed class NoContractAttributeContainer
-    {
-        /// <summary>Gets an instance marker that keeps this shape non-static.</summary>
-        public object? InstanceMarker => null;
-
-        /// <summary>Attribute with the expected type name and no Contract property.</summary>
-        [AttributeUsage(AttributeTargets.Class, Inherited = false, AllowMultiple = false)]
-        public sealed class ViewContractAttribute : Attribute;
     }
 
     /// <summary>A layout that the host creates directly.</summary>
@@ -219,6 +224,7 @@ public partial class ReactiveShimFullCoverageTests
         public void OnError(Exception error) => throw error;
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void OnNext(T value) => _onNext(value);
     }
 
@@ -233,6 +239,7 @@ public partial class ReactiveShimFullCoverageTests
     {
         /// <summary>Adds a raw visual child.</summary>
         /// <param name="visual">The visual to add.</param>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void AddChild(Visual visual) =>
             VisualChildren.Add(visual);
 
@@ -268,11 +275,13 @@ public partial class ReactiveShimFullCoverageTests
 
         /// <summary>Raises the attached-to-visual-tree hook.</summary>
         /// <param name="source">The presentation source.</param>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Attach(IPresentationSource source) =>
             OnAttachedToVisualTree(new(this, source));
 
         /// <summary>Raises the detached-from-visual-tree hook.</summary>
         /// <param name="source">The presentation source.</param>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Detach(IPresentationSource source) =>
             OnDetachedFromVisualTree(new(this, source));
     }
@@ -285,11 +294,13 @@ public partial class ReactiveShimFullCoverageTests
 
         /// <summary>Raises the attached-to-visual-tree hook.</summary>
         /// <param name="source">The presentation source.</param>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Attach(IPresentationSource source) =>
             OnAttachedToVisualTree(new(this, source));
 
         /// <summary>Raises the detached-from-visual-tree hook.</summary>
         /// <param name="source">The presentation source.</param>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Detach(IPresentationSource source) =>
             OnDetachedFromVisualTree(new(this, source));
     }
@@ -311,6 +322,7 @@ public partial class ReactiveShimFullCoverageTests
         IViewFor? IViewLocator.ResolveView(object? viewModel, string? contract) =>
             IsMatch(contract) ? _view : null;
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         [System.Diagnostics.CodeAnalysis.RequiresDynamicCode("Test locator implementation mirrors the runtime-type service lookup.")]
         IViewFor? IViewLocator.ResolveViewUnsafe(object? viewModel, string? contract) =>
             ((IViewLocator)this).ResolveView(viewModel, contract);
@@ -318,6 +330,7 @@ public partial class ReactiveShimFullCoverageTests
         /// <summary>Returns whether the requested contract matches this locator.</summary>
         /// <param name="contract">The requested contract.</param>
         /// <returns><see langword="true"/> when the contract matches; otherwise, <see langword="false"/>.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private bool IsMatch(string? contract) =>
             string.Equals(_contract, contract, StringComparison.Ordinal);
     }
@@ -483,14 +496,17 @@ public partial class ReactiveShimFullCoverageTests
                 : default;
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public T? GetService<T>(string? contract) =>
             GetService<T>();
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public IEnumerable<object> GetServices(Type? serviceType) =>
             GetServices<object>();
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public IEnumerable<object> GetServices(Type? serviceType, string? contract) =>
             GetServices(serviceType);
 
@@ -499,22 +515,27 @@ public partial class ReactiveShimFullCoverageTests
             [];
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public IEnumerable<T> GetServices<T>(string? contract) =>
             GetServices<T>();
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool HasRegistration(Type? serviceType) =>
             false;
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool HasRegistration(Type? serviceType, string? contract) =>
             false;
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool HasRegistration<T>() =>
             HasRegistration(typeof(T));
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool HasRegistration<T>(string? contract) =>
             HasRegistration(typeof(T), contract);
 
@@ -523,24 +544,29 @@ public partial class ReactiveShimFullCoverageTests
             _ = factory;
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Register(Func<object?> factory, Type? serviceType, string? contract) =>
             Register(factory, serviceType);
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Register<T>(Func<T?> factory) =>
             Register(() => factory(), typeof(T));
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Register<T>(Func<T?> factory, string? contract) =>
             Register(() => factory(), typeof(T), contract);
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Register<TService, TImplementation>()
             where TService : class
             where TImplementation : class, TService, new() =>
             Register<TImplementation>(static () => new());
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Register<TService, TImplementation>(string? contract)
             where TService : class
             where TImplementation : class, TService, new() =>
@@ -551,14 +577,17 @@ public partial class ReactiveShimFullCoverageTests
             _ = serviceType;
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void UnregisterCurrent(Type? serviceType, string? contract) =>
             UnregisterCurrent(serviceType);
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void UnregisterCurrent<T>() =>
             UnregisterCurrent(typeof(T));
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void UnregisterCurrent<T>(string? contract) =>
             UnregisterCurrent(typeof(T), contract);
 
@@ -574,49 +603,60 @@ public partial class ReactiveShimFullCoverageTests
         }
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void UnregisterAll(Type? serviceType, string? contract) =>
             UnregisterCurrent(serviceType, contract);
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void UnregisterAll<T>() =>
             UnregisterCurrent<T>();
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void UnregisterAll<T>(string? contract) =>
             UnregisterCurrent<T>(contract);
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public IDisposable ServiceRegistrationCallback(Type serviceType, Action<IDisposable> callback) =>
             EmptyDisposable.Instance;
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public IDisposable ServiceRegistrationCallback(Type serviceType, string? contract, Action<IDisposable> callback) =>
             EmptyDisposable.Instance;
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public IDisposable ServiceRegistrationCallback<T>(Action<IDisposable> callback) =>
             ServiceRegistrationCallback(typeof(T), callback);
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public IDisposable ServiceRegistrationCallback<T>(string? contract, Action<IDisposable> callback) =>
             ServiceRegistrationCallback(typeof(T), contract, callback);
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void RegisterConstant<T>(T? value)
             where T : class =>
             Register(() => value, typeof(T));
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void RegisterConstant<T>(T? value, string? contract)
             where T : class =>
             Register(() => value, typeof(T), contract);
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void RegisterLazySingleton<T>(Func<T?> valueFactory)
             where T : class =>
             Register(() => valueFactory(), typeof(T));
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void RegisterLazySingleton<T>(Func<T?> valueFactory, string? contract)
             where T : class =>
             Register(() => valueFactory(), typeof(T), contract);

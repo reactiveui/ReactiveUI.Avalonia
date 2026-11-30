@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 using System.Linq.Expressions;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
@@ -35,6 +36,7 @@ public class ReactiveCoverageTests
 
     /// <summary>Covers AppBuilder extension guard, setup, and private Activator fallback paths.</summary>
     /// <returns>A task representing the asynchronous test operation.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [Test]
     public Task AppBuilderExtensions_CoverReactivePaths() => VerifyAppBuilderExtensionsAsync();
 
@@ -162,6 +164,7 @@ public class ReactiveCoverageTests
 
     /// <summary>Covers reactive view-host navigation and visual-tree subscriptions.</summary>
     /// <returns>A task representing the asynchronous test operation.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [Test]
     public Task ViewHosts_CoverReactivePaths() => VerifyViewHostsAsync();
 
@@ -617,11 +620,13 @@ public class ReactiveCoverageTests
     /// <summary>Invokes the private CreateView fallback path.</summary>
     /// <param name="viewType">The view type.</param>
     /// <returns>The created view.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static object InvokeCreateView(Type viewType) => ViewRegistrar.CreateView(viewType);
 
     /// <summary>Invokes the private guarded view registration helper.</summary>
     /// <param name="resolver">The resolver to register with.</param>
     /// <param name="assemblies">The assemblies to scan.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void InvokeRegisterReactiveUIViews(IMutableDependencyResolver? resolver, Assembly[]? assemblies) =>
         ViewRegistrar.RegisterViews(resolver, assemblies);
 
@@ -629,6 +634,7 @@ public class ReactiveCoverageTests
     /// <typeparam name="TMarker">The marker type.</typeparam>
     /// <param name="builder">The app builder.</param>
     /// <returns>The app builder returned by the method.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static AppBuilder InvokeRegisterReactiveUIViewsFromAssemblyOf<TMarker>(AppBuilder builder) =>
         builder.RegisterReactiveUIViewsFromAssemblyOf<TMarker>();
 
@@ -636,6 +642,7 @@ public class ReactiveCoverageTests
     /// <param name="builder">The app builder.</param>
     /// <param name="entryAssembly">The entry assembly.</param>
     /// <returns>The app builder returned by the method.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static AppBuilder InvokeRegisterReactiveUIViewsFromEntryAssembly(AppBuilder builder, Assembly? entryAssembly) =>
         AppBuilderExtensions.RegisterReactiveUIViewsFromEntryAssembly(builder, entryAssembly);
 
@@ -645,6 +652,7 @@ public class ReactiveCoverageTests
     /// <param name="containerFactory">The container factory.</param>
     /// <param name="containerConfig">The container configuration action.</param>
     /// <param name="dependencyResolverFactory">The dependency resolver factory.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void InvokeConfigureReactiveUIDIContainer<TContainer>(
         IMutableDependencyResolver? resolver,
         Func<TContainer> containerFactory,
@@ -757,6 +765,7 @@ public class ReactiveCoverageTests
     /// <summary>Returns whether all values are true.</summary>
     /// <param name="values">The values to inspect.</param>
     /// <returns><see langword="true"/> when all supplied values are true.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static bool All(params bool[] values) =>
         Array.TrueForAll(values, static value => value);
 
@@ -875,10 +884,12 @@ public class ReactiveCoverageTests
                 : default;
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public T? GetService<T>(string? contract) =>
             default;
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public IEnumerable<object> GetServices(Type? serviceType) =>
             GetServices(serviceType, contract: null);
 
@@ -887,6 +898,7 @@ public class ReactiveCoverageTests
             [];
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public IEnumerable<T> GetServices<T>() =>
             GetServices<T>(contract: null);
 
@@ -898,14 +910,17 @@ public class ReactiveCoverageTests
         }
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool HasRegistration(Type? serviceType) =>
             false;
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool HasRegistration(Type? serviceType, string? contract) =>
             false;
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool HasRegistration<T>() =>
             HasRegistration<T>(contract: null);
 
@@ -937,6 +952,7 @@ public class ReactiveCoverageTests
         }
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Register<TService, TImplementation>()
             where TService : class
             where TImplementation : class, TService, new() =>
@@ -962,6 +978,7 @@ public class ReactiveCoverageTests
         }
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void UnregisterCurrent<T>() => UnregisterCurrent<T>(contract: null);
 
         /// <inheritdoc/>
@@ -978,20 +995,25 @@ public class ReactiveCoverageTests
         }
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void UnregisterAll<T>() => UnregisterAll<T>(contract: null);
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void UnregisterAll<T>(string? contract) => UnregisterCurrent<T>(contract);
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public IDisposable ServiceRegistrationCallback(Type serviceType, Action<IDisposable> callback) =>
             RxDisposable.Empty;
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public IDisposable ServiceRegistrationCallback(Type serviceType, string? contract, Action<IDisposable> callback) =>
             RxDisposable.Empty;
 
         /// <inheritdoc/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public IDisposable ServiceRegistrationCallback<T>(Action<IDisposable> callback) =>
             ServiceRegistrationCallback<T>(contract: null, callback);
 
@@ -1040,6 +1062,7 @@ public class ReactiveCoverageTests
         /// <summary>Exposes base view model validation.</summary>
         /// <param name="value">The value to validate.</param>
         /// <returns><see langword="true"/> when the base class accepts the value.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool IsValidViewModel(object? value) => IsValidViewModelValue(value);
     }
 
@@ -1049,6 +1072,7 @@ public class ReactiveCoverageTests
         /// <summary>Exposes base view model validation.</summary>
         /// <param name="value">The value to validate.</param>
         /// <returns><see langword="true"/> when the base class accepts the value.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool IsValidViewModel(object? value) => IsValidViewModelValue(value);
     }
 
@@ -1190,6 +1214,7 @@ public class ReactiveCoverageTests
         IViewFor? IViewLocator.ResolveView(object? viewModel, string? contract) =>
             IsMatch(contract) ? _view : null;
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         [System.Diagnostics.CodeAnalysis.RequiresDynamicCode("Test locator implementation mirrors the runtime-type service lookup.")]
         IViewFor? IViewLocator.ResolveViewUnsafe(object? viewModel, string? contract) =>
             ((IViewLocator)this).ResolveView(viewModel, contract);
@@ -1197,6 +1222,7 @@ public class ReactiveCoverageTests
         /// <summary>Returns whether the contract matches.</summary>
         /// <param name="contract">The requested contract.</param>
         /// <returns><see langword="true"/> if the contract matches.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private bool IsMatch(string? contract) =>
             string.Equals(_contract, contract, StringComparison.Ordinal);
     }
@@ -1206,11 +1232,13 @@ public class ReactiveCoverageTests
     {
         /// <summary>Raises attached-to-visual-tree.</summary>
         /// <param name="source">The presentation source.</param>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Attach(IPresentationSource source) =>
             OnAttachedToVisualTree(new(this, source));
 
         /// <summary>Raises detached-from-visual-tree.</summary>
         /// <param name="source">The presentation source.</param>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Detach(IPresentationSource source) =>
             OnDetachedFromVisualTree(new(this, source));
     }
@@ -1220,11 +1248,13 @@ public class ReactiveCoverageTests
     {
         /// <summary>Raises attached-to-visual-tree.</summary>
         /// <param name="source">The presentation source.</param>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Attach(IPresentationSource source) =>
             OnAttachedToVisualTree(new(this, source));
 
         /// <summary>Raises detached-from-visual-tree.</summary>
         /// <param name="source">The presentation source.</param>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Detach(IPresentationSource source) =>
             OnDetachedFromVisualTree(new(this, source));
     }

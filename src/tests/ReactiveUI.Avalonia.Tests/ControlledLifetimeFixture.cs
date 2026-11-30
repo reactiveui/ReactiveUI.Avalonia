@@ -34,54 +34,64 @@ public sealed class ControlledLifetimeFixture
     /// <summary>Adds a startup event handler to the dynamic lifetime.</summary>
     /// <param name="instance">The dynamic lifetime instance.</param>
     /// <param name="handler">The handler to add.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void AddStartup(object instance, EventHandler<ControlledApplicationLifetimeStartupEventArgs> handler) =>
         GetEvents(instance).AddStartup(handler);
 
     /// <summary>Removes a startup event handler from the dynamic lifetime.</summary>
     /// <param name="instance">The dynamic lifetime instance.</param>
     /// <param name="handler">The handler to remove.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void RemoveStartup(object instance, EventHandler<ControlledApplicationLifetimeStartupEventArgs> handler) =>
         GetEvents(instance).RemoveStartup(handler);
 
     /// <summary>Adds an exit event handler to the dynamic lifetime.</summary>
     /// <param name="instance">The dynamic lifetime instance.</param>
     /// <param name="handler">The handler to add.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void AddExit(object instance, EventHandler<ControlledApplicationLifetimeExitEventArgs> handler) =>
         GetEvents(instance).AddExit(handler);
 
     /// <summary>Removes an exit event handler from the dynamic lifetime.</summary>
     /// <param name="instance">The dynamic lifetime instance.</param>
     /// <param name="handler">The handler to remove.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void RemoveExit(object instance, EventHandler<ControlledApplicationLifetimeExitEventArgs> handler) =>
         GetEvents(instance).RemoveExit(handler);
 
     /// <summary>Adds a shutdown-requested event handler to the dynamic lifetime.</summary>
     /// <param name="instance">The dynamic lifetime instance.</param>
     /// <param name="handler">The handler to add.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void AddShutdownRequested(object instance, EventHandler<ShutdownRequestedEventArgs> handler) =>
         GetEvents(instance).AddShutdownRequested(handler);
 
     /// <summary>Removes a shutdown-requested event handler from the dynamic lifetime.</summary>
     /// <param name="instance">The dynamic lifetime instance.</param>
     /// <param name="handler">The handler to remove.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void RemoveShutdownRequested(object instance, EventHandler<ShutdownRequestedEventArgs> handler) =>
         GetEvents(instance).RemoveShutdownRequested(handler);
 
     /// <summary>Raises the exit event on a dynamic lifetime instance.</summary>
     /// <param name="instance">The dynamic lifetime instance.</param>
     /// <param name="exitCode">The exit code to publish.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void RaiseExit(object instance, int exitCode) => GetEvents(instance).RaiseExit(instance, exitCode);
 
     /// <summary>Raises the exit event on the dynamic lifetime.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void RaiseExit() => RaiseExit(Lifetime, 0);
 
     /// <summary>Raises the exit event on the dynamic lifetime.</summary>
     /// <param name="exitCode">The exit code to publish.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void RaiseExit(int exitCode) => RaiseExit(Lifetime, exitCode);
 
     /// <summary>Gets the event store for a dynamic lifetime instance.</summary>
     /// <param name="instance">The dynamic lifetime instance.</param>
     /// <returns>The event store associated with the instance.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static LifetimeEvents GetEvents(object instance) => s_events.GetValue(instance, static _ => new LifetimeEvents());
 
     /// <summary>Creates the dynamic lifetime implementation type.</summary>
@@ -361,6 +371,7 @@ public sealed class ControlledLifetimeFixture
         /// <summary>Raises the stored exit handlers.</summary>
         /// <param name="sender">The event sender.</param>
         /// <param name="exitCode">The exit code to publish.</param>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void RaiseExit(object sender, int exitCode) => _exitHandler?.Invoke(sender, new(exitCode));
     }
 }
