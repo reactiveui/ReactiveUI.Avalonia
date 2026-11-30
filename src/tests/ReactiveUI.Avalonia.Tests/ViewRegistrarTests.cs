@@ -8,7 +8,7 @@ using Splat;
 namespace ReactiveUI.Avalonia.Tests;
 
 /// <summary>Property tests for <see cref="ViewRegistrar"/> reflection helpers and registration.</summary>
-public class ViewRegistrarTests
+public partial class ViewRegistrarTests
 {
     /// <summary>The assembly whose types feed the generators.</summary>
     private static readonly Assembly _sourceAssembly = typeof(ViewRegistrarTests).Assembly;
