@@ -7,7 +7,7 @@
     <!-- StyleSharp.Analyzers, PerformanceSharp.Analyzers and SecuritySharp.Analyzers ship from the
          same release pipeline and always share a version. -->
     <RoslynCommonAnalyzersVersion>5.2.0</RoslynCommonAnalyzersVersion>
-    <ReactiveUIPrimitivesVersion>10.2.3</ReactiveUIPrimitivesVersion>
+    <ReactiveUIPrimitivesVersion>10.2.4</ReactiveUIPrimitivesVersion>
     <ReactiveUIBindingVersion>12.1.0</ReactiveUIBindingVersion>
     <AndroidXLifecycleVersion>2.11.0.1</AndroidXLifecycleVersion>
   </PropertyGroup>
