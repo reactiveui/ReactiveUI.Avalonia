@@ -8,7 +8,7 @@ using Avalonia.Data;
 namespace ReactiveUI.Avalonia.Tests;
 
 /// <summary>Tests for AvaloniaObjectReactiveExtensions GetSubject and GetBindingSubject behavior.</summary>
-public class AvaloniaObjectReactiveExtensionsBehaviorTests
+public partial class AvaloniaObjectReactiveExtensionsBehaviorTests
 {
     /// <summary>The value used by the untyped subject round-trip test.</summary>
     private const int UntypedSubjectValue = 42;
@@ -179,6 +179,17 @@ public class AvaloniaObjectReactiveExtensionsBehaviorTests
         /// <summary>The styled property for <see cref="IntProp"/>.</summary>
         public static readonly StyledProperty<int> IntPropProperty =
             AvaloniaProperty.Register<TestControl, int>(nameof(IntProp));
+
+        /// <summary>The styled property for <see cref="StringProp"/>.</summary>
+        public static readonly StyledProperty<string?> StringPropProperty =
+            AvaloniaProperty.Register<TestControl, string?>(nameof(StringProp));
+
+        /// <summary>Gets or sets the string property value.</summary>
+        public string? StringProp
+        {
+            get => GetValue(StringPropProperty);
+            set => SetValue(StringPropProperty, value);
+        }
 
         /// <summary>Gets or sets the integer property value.</summary>
         public int IntProp

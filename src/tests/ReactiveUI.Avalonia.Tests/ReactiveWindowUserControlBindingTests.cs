@@ -4,7 +4,7 @@
 namespace ReactiveUI.Avalonia.Tests;
 
 /// <summary>Tests for ReactiveUserControl DataContext and ViewModel bidirectional binding.</summary>
-public class ReactiveWindowUserControlBindingTests
+public partial class ReactiveWindowUserControlBindingTests
 {
     /// <summary>Verifies that DataContext and ViewModel stay in sync.</summary>
     /// <returns>A task representing the asynchronous test operation.</returns>

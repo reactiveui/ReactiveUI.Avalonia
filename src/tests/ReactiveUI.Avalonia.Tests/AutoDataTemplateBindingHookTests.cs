@@ -9,7 +9,7 @@ using Avalonia.Layout;
 namespace ReactiveUI.Avalonia.Tests;
 
 /// <summary>Tests for the AutoDataTemplateBindingHook behavior.</summary>
-public class AutoDataTemplateBindingHookTests
+public partial class AutoDataTemplateBindingHookTests
 {
     /// <summary>Verifies that ExecuteHook sets a default template when no ItemTemplate is set.</summary>
     /// <returns>A task representing the asynchronous test operation.</returns>
