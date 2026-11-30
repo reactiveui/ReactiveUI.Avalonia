@@ -4,8 +4,8 @@
     <Platform>AnyCPU</Platform>
     <IsTestProject>$(MSBuildProjectName.Contains('Tests'))</IsTestProject>
     <DebugType>embedded</DebugType>
-    <Authors>ReactiveUI and Avalonia Teams, and Contributors</Authors>
-    <Copyright>Copyright (c) 2019-$([System.DateTime]::Now.ToString(`yyyy`)) ReactiveUI and Avalonia Teams, and Contributors</Copyright>
+    <Authors>ReactiveUI and Contributors</Authors>
+    <Copyright>Copyright (c) ReactiveUI and Contributors</Copyright>
     <PackageIcon>logo.png</PackageIcon>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
@@ -79,7 +79,7 @@
 
   <ItemGroup>
     <None Include="$(MSBuildThisFileDirectory)..\images\logo.png" Pack="true" PackagePath="\" />
-    <None Include="$(MSBuildThisFileDirectory)..\LICENSE" Pack="true" PackagePath="LICENSE" />
+    <None Include="$(MSBuildThisFileDirectory)..\LICENSE" Pack="true" PackagePath="\" />
     <None Include="$(MSBuildThisFileDirectory)..\README.md" Pack="true" PackagePath="\" />
   </ItemGroup>
 
