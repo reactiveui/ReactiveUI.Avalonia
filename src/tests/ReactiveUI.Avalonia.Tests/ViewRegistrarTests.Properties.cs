@@ -125,8 +125,9 @@ public partial class ViewRegistrarTests
     /// <returns>The declared contract, or null when none is declared.</returns>
     private static string? DeclaredContract(Type type)
     {
-        var attribute = type.GetCustomAttributes(typeof(ViewContractAttribute), true).OfType<ViewContractAttribute>().FirstOrDefault();
-        return attribute?.Contract;
+        // The registrar matches the attribute by name so views can declare their own copy; the oracle follows suit.
+        var attribute = type.GetCustomAttributes(true).FirstOrDefault(static a => a.GetType().Name == "ViewContractAttribute");
+        return attribute?.GetType().GetProperty("Contract")?.GetValue(attribute) as string;
     }
 
     /// <summary>Lists the registrable view types of an assembly with their view model and contract.</summary>
