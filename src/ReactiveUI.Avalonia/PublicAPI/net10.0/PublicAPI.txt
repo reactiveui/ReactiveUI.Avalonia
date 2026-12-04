@@ -23,6 +23,8 @@ public static class AppBuilderExtensions
         [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Scans assemblies and reflects over view types and attributes during ReactiveUI view registration.")]
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
         public Avalonia.AppBuilder RegisterReactiveUIViewsFromEntryAssembly() { }
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public Avalonia.AppBuilder UseReactiveUI() { }
         public Avalonia.AppBuilder UseReactiveUI(System.Action<ReactiveUI.Builder.ReactiveUIBuilder> withReactiveUIBuilder) { }
         public Avalonia.AppBuilder UseReactiveUIWithDIContainer<TContainer>(System.Func<TContainer> containerFactory, System.Action<TContainer> containerConfig, System.Func<TContainer, Splat.IDependencyResolver> dependencyResolverFactory, System.Action<ReactiveUI.Builder.ReactiveUIBuilder> configureReactiveUI) where TContainer : class { }
     }

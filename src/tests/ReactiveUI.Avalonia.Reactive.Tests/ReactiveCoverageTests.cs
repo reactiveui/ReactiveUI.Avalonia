@@ -247,6 +247,10 @@ public class ReactiveCoverageTests
         await Assert.That(() => builder!.UseReactiveUI(static _ => { })).ThrowsExactly<ArgumentNullException>();
         await Assert.That(static () => AppBuilder.Configure<Application>().UseReactiveUI(null!))
             .ThrowsExactly<ArgumentNullException>();
+        await Assert.That(() => builder!.UseReactiveUI()).ThrowsExactly<ArgumentNullException>();
+
+        var parameterless = AppBuilder.Configure<Application>();
+        await Assert.That(parameterless.UseReactiveUI()).IsSameReferenceAs(parameterless);
 
         var configured = false;
         builder = AppBuilder.Configure<Application>().UseReactiveUI(_ => configured = true);
