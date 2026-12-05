@@ -20,6 +20,18 @@ public class AppBuilderExtensionsOverloadsTests
         await Assert.That(() => b.UseReactiveUI(null!)).ThrowsExactly<ArgumentNullException>();
     }
 
+    /// <summary>Verifies that the parameterless UseReactiveUI overload returns the builder and rejects a null builder.</summary>
+    /// <returns>A task representing the asynchronous test operation.</returns>
+    [Test]
+    public async Task UseReactiveUI_WithoutArguments_ReturnsBuilder_ThrowsOnNullBuilder()
+    {
+        AppBuilder? builder = null;
+        await Assert.That(() => builder!.UseReactiveUI()).ThrowsExactly<ArgumentNullException>();
+
+        var b = AppBuilder.Configure<Application>();
+        await Assert.That(b.UseReactiveUI()).IsSameReferenceAs(b);
+    }
+
     /// <summary>Verifies that RegisterReactiveUIViews throws on a null builder.</summary>
     /// <returns>A task representing the asynchronous test operation.</returns>
     [Test]

@@ -24,6 +24,12 @@ public static class AppBuilderExtensions
     /// <param name="builder">The Avalonia application builder to extend.</param>
     extension(AppBuilder builder)
     {
+        /// <summary>Configures the application to use ReactiveUI with Avalonia, with no further configuration.</summary>
+        /// <returns>The application builder instance, enabling further configuration.</returns>
+        /// <exception cref="ArgumentNullException">Thrown if the builder is null.</exception>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public AppBuilder UseReactiveUI() => builder.UseReactiveUI(static _ => { });
+
         /// <summary>Configures the application to use ReactiveUI with Avalonia.</summary>
         /// <param name="withReactiveUIBuilder">
         /// A callback that receives a ReactiveUI builder for further customization.
