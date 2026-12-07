@@ -52,7 +52,7 @@ public class AvaloniaMixinsDryIocTests
     public async Task UseReactiveUIWithDIContainer_ReturnsBuilder_NoThrow()
     {
         var builder = AppBuilder.Configure<Application>();
-        using var container = new Container();
+        await using var container = new Container();
 
         var result = builder.UseReactiveUIWithDIContainer(
             containerFactory: () => container,
