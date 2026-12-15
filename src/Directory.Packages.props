@@ -9,7 +9,7 @@
     <RoslynCommonAnalyzersVersion>5.6.1</RoslynCommonAnalyzersVersion>
     <ReactiveUIPrimitivesVersion>11.1.0</ReactiveUIPrimitivesVersion>
     <ReactiveUIBindingVersion>12.2.0</ReactiveUIBindingVersion>
-    <AndroidXLifecycleVersion>2.11.0.1</AndroidXLifecycleVersion>
+    <AndroidXLifecycleVersion>2.11.1</AndroidXLifecycleVersion>
   </PropertyGroup>
 
   <ItemGroup Label="Core packages">
