@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFrameworks>$(AvaloniaTargetFrameworks)</TargetFrameworks>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <PackageDescription>Desktop head for the Camelotia example, a cloud storage file manager built with ReactiveUI.Avalonia.</PackageDescription>
+    <IsPackable>false</IsPackable>
+    <IsAotCompatible>false</IsAotCompatible>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Desktop" />
+    <PackageReference Include="Avalonia.Themes.Fluent" />
+    <PackageReference Include="Akavache.Sqlite3" />
+    <PackageReference Include="Akavache.SystemTextJson" />
+    <PackageReference Include="ReactiveUI.Primitives.ObservableEvents" PrivateAssets="all" />
+    <!-- DynamicData depends on System.Reactive. The alias keeps System.Reactive's Subscribe extensions out of scope,
+         so every Subscribe call binds to ReactiveUI.Primitives (CS0121 otherwise). -->
+    <PackageReference Include="System.Reactive" Aliases="SystemReactive" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Camelotia.Presentation\Camelotia.Presentation.csproj" />
+    <ProjectReference Include="..\..\..\ReactiveUI.Avalonia\ReactiveUI.Avalonia.csproj" />
+  </ItemGroup>
+</Project>

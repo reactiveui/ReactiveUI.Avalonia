@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>$(AvaloniaTargetFrameworks)</TargetFrameworks>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <OutputType>Exe</OutputType>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Akavache.SystemTextJson" />
+    <PackageReference Include="CsCheck" />
+    <PackageReference Include="Refit.Testing" />
+    <!-- DynamicData depends on System.Reactive. The alias keeps System.Reactive's Subscribe extensions out of scope,
+         so every Subscribe call binds to ReactiveUI.Primitives (CS0121 otherwise). -->
+    <PackageReference Include="System.Reactive" Aliases="SystemReactive" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Camelotia.Presentation\Camelotia.Presentation.csproj" />
+  </ItemGroup>
+</Project>

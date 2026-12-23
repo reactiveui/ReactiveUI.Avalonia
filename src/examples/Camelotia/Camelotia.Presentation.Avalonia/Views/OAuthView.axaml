@@ -1,0 +1,35 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:designTime="clr-namespace:Camelotia.Presentation.DesignTime;assembly=Camelotia.Presentation"
+             x:Class="Camelotia.Presentation.Avalonia.Views.OAuthView"
+             x:DataType="interfaces:IOAuthViewModel"
+             xmlns:interfaces="clr-namespace:Camelotia.Presentation.Interfaces;assembly=Camelotia.Presentation"
+             Background="{DynamicResource ThemeCardBrush}">
+    <Design.DataContext>
+        <designTime:DesignTimeOAuthViewModel />
+    </Design.DataContext>
+    <StackPanel VerticalAlignment="Center"
+                HorizontalAlignment="Center"
+                Width="300">
+        <TextBlock Text="OAuth"
+                   Classes="Heading"
+                   Margin="0 10" />
+        <ProgressBar HorizontalAlignment="Stretch"
+                     IsIndeterminate="{Binding IsBusy}"
+                     IsVisible="{Binding IsBusy}"
+                     Margin="0 5" />
+        <StackPanel IsVisible="{Binding HasErrorMessage}"
+                    Background="#ffeeee"
+                    Margin="0 5">
+            <StackPanel Margin="10">
+                <TextBlock Text="{Binding ErrorMessage}"
+                           TextWrapping="Wrap"
+                           Foreground="#990000" />
+            </StackPanel>
+        </StackPanel>
+        <Button Content="Login"
+                HorizontalAlignment="Stretch"
+                Command="{Binding Login}"
+                Margin="0 10" />
+    </StackPanel>
+</UserControl>

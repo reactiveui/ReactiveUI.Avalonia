@@ -1,0 +1,109 @@
+// Copyright (c) ReactiveUI and Contributors. All rights reserved.
+// ReactiveUI and Contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using Camelotia.Presentation.AppState;
+using Camelotia.Presentation.Interfaces;
+using Camelotia.Services.Interfaces;
+using ReactiveUI;
+using ReactiveUI.Primitives;
+using ReactiveUI.Primitives.Disposables;
+using ReactiveUI.SourceGenerators;
+using ReactiveUI.Validation.Extensions;
+using ReactiveUI.Validation.Helpers;
+
+namespace Camelotia.Presentation.ViewModels;
+
+/// <summary>Runs a provider's user name and password sign-in form.</summary>
+[System.Diagnostics.DebuggerDisplay("DirectAuthViewModel: {Username}")]
+public sealed partial class DirectAuthViewModel : ReactiveValidationObject, IDirectAuthViewModel
+{
+    /// <summary>Holds the subscriptions that keep the form and its saved state in step.</summary>
+    private readonly MultipleDisposable _subscriptions = new();
+
+    /// <summary>Backs <see cref="ErrorMessage"/>.</summary>
+    private readonly ObservableAsPropertyHelper<string> _errorMessage;
+
+    /// <summary>Backs <see cref="HasErrorMessage"/>.</summary>
+    private readonly ObservableAsPropertyHelper<bool> _hasErrorMessage;
+
+    /// <summary>Backs <see cref="IsBusy"/>.</summary>
+    private readonly ObservableAsPropertyHelper<bool> _isBusy;
+
+    /// <summary>Initializes a new instance of the <see cref="DirectAuthViewModel"/> class.</summary>
+    /// <param name="state">The saved form state.</param>
+    /// <param name="provider">The provider to sign in to.</param>
+    public DirectAuthViewModel(DirectAuthState state, ICloud provider)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        ArgumentNullException.ThrowIfNull(provider);
+
+        _ = this.ValidationRule(
+            static x => x.Username,
+            static name => !string.IsNullOrWhiteSpace(name),
+            "User name shouldn't be null or white space.");
+
+        _ = this.ValidationRule(
+            static x => x.Password,
+            static pass => !string.IsNullOrWhiteSpace(pass),
+            "Password shouldn't be null or white space.");
+
+        Login = ReactiveCommand.CreateFromTask(
+            cancellationToken => provider.DirectAuth(Username, Password, cancellationToken).AsTask(),
+            this.IsValid());
+
+        _isBusy = Login.IsExecuting.ToProperty(this, static x => x.IsBusy);
+
+        _errorMessage = Login
+            .ThrownExceptions
+            .Select(static exception => exception.Message)
+            .Log(this, $"Direct auth error occured in {provider.Name}")
+            .ToProperty(this, static x => x.ErrorMessage, string.Empty);
+
+        _hasErrorMessage = Login
+            .ThrownExceptions
+            .Select(static _ => true)
+            .Merge(Login.Select(static _ => false))
+            .ToProperty(this, static x => x.HasErrorMessage);
+
+        Username = state.Username;
+        Password = state.Password;
+
+        _subscriptions.Add(this.WhenAnyValue(static x => x.Username).Subscribe(name => state.Username = name));
+        _subscriptions.Add(this.WhenAnyValue(static x => x.Password).Subscribe(pass => state.Password = pass));
+    }
+
+    /// <inheritdoc/>
+    [Reactive]
+    public partial string Username { get; set; }
+
+    /// <inheritdoc/>
+    [Reactive]
+    public partial string Password { get; set; }
+
+    /// <inheritdoc/>
+    public bool IsBusy => _isBusy.Value;
+
+    /// <inheritdoc/>
+    public string ErrorMessage => _errorMessage.Value;
+
+    /// <inheritdoc/>
+    public bool HasErrorMessage => _hasErrorMessage.Value;
+
+    /// <inheritdoc/>
+    public ReactiveCommand<RxVoid, RxVoid> Login { get; }
+
+    /// <inheritdoc/>
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            _subscriptions.Dispose();
+            _errorMessage.Dispose();
+            _hasErrorMessage.Dispose();
+            _isBusy.Dispose();
+            Login.Dispose();
+        }
+
+        base.Dispose(disposing);
+    }
+}

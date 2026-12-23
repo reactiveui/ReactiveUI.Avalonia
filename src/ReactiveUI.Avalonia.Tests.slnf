@@ -2,6 +2,7 @@
   "solution": {
     "path": "ReactiveUI.Avalonia.slnx",
     "projects": [
+      "examples/Camelotia/Camelotia.Tests/Camelotia.Tests.csproj",
       "examples/ReactiveUI.Avalonia.Example.Tests/ReactiveUI.Avalonia.Example.Tests.csproj",
       "tests/ReactiveUI.Avalonia.DryIoc1.Tests/ReactiveUI.Avalonia.DryIoc.Tests.csproj",
       "tests/ReactiveUI.Avalonia.Microsoft1.Tests/ReactiveUI.Avalonia.Microsoft.Tests.csproj",

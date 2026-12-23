@@ -1,0 +1,54 @@
+<Project>
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Packages.props', '$(MSBuildThisFileDirectory)../'))" />
+
+  <!-- These versions stay in this folder. The repository pins transitive packages centrally, so a version
+       declared in src/Directory.Packages.props would also change what the shipped libraries depend on. -->
+  <PropertyGroup>
+    <AkavacheVersion>15.0.0</AkavacheVersion>
+    <RefitVersion>18.2.1</RefitVersion>
+  </PropertyGroup>
+
+  <Choose>
+    <When Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net11.0'))">
+      <PropertyGroup>
+        <MicrosoftExtensionsVersion>11.0.1</MicrosoftExtensionsVersion>
+      </PropertyGroup>
+    </When>
+    <Otherwise>
+      <PropertyGroup>
+        <MicrosoftExtensionsVersion>10.0.16</MicrosoftExtensionsVersion>
+      </PropertyGroup>
+    </Otherwise>
+  </Choose>
+
+  <ItemGroup Label="Microsoft.Extensions packages">
+    <PackageVersion Include="Microsoft.Extensions.Configuration.Binder" Version="$(MicrosoftExtensionsVersion)" />
+    <PackageVersion Include="Microsoft.Extensions.Configuration.CommandLine" Version="$(MicrosoftExtensionsVersion)" />
+    <PackageVersion Include="Microsoft.Extensions.Configuration.EnvironmentVariables" Version="$(MicrosoftExtensionsVersion)" />
+    <PackageVersion Include="Microsoft.Extensions.Configuration.Json" Version="$(MicrosoftExtensionsVersion)" />
+    <PackageVersion Include="Microsoft.Extensions.Configuration.UserSecrets" Version="$(MicrosoftExtensionsVersion)" />
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="$(MicrosoftExtensionsVersion)" />
+    <PackageVersion Include="Microsoft.Extensions.Http" Version="$(MicrosoftExtensionsVersion)" />
+  </ItemGroup>
+
+  <ItemGroup Label="ReactiveUI packages">
+    <PackageVersion Include="ReactiveUI.Validation" Version="9.0.0" />
+    <PackageVersion Include="ReactiveUI.SourceGenerators" Version="7.2.0" />
+    <PackageVersion Include="ReactiveUI.Primitives.ObservableEvents" Version="$(ReactiveUIPrimitivesVersion)" />
+    <PackageVersion Include="Akavache" Version="$(AkavacheVersion)" />
+    <PackageVersion Include="Akavache.Sqlite3" Version="$(AkavacheVersion)" />
+    <PackageVersion Include="Akavache.SystemTextJson" Version="$(AkavacheVersion)" />
+    <PackageVersion Include="DynamicData" Version="9.5.0" />
+    <PackageVersion Include="System.Reactive" Version="7.0.0" />
+  </ItemGroup>
+
+  <ItemGroup Label="Cloud provider packages">
+    <PackageVersion Include="FluentFTP" Version="55.1.0" />
+    <PackageVersion Include="Google.Apis.Drive.v3" Version="1.79.0.4357" />
+    <PackageVersion Include="Octokit" Version="14.0.0" />
+    <PackageVersion Include="Refit" Version="$(RefitVersion)" />
+    <PackageVersion Include="Refit.HttpClientFactory" Version="$(RefitVersion)" />
+    <PackageVersion Include="Refit.Testing" Version="$(RefitVersion)" />
+    <PackageVersion Include="ssh.net" Version="2026.0.1" />
+  </ItemGroup>
+</Project>

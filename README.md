@@ -41,6 +41,12 @@ dotnet run --project examples/ReactiveUI.Avalonia.Example.Desktop -f net11.0 -c 
 
 The example includes headless TUnit tests so its behavior can be checked alongside the package tests.
 
+[Camelotia](src/examples/Camelotia/README.md) is a larger example: a cloud storage file manager with validation, reactive collections, saved app state and real network clients.
+
+```powershell
+dotnet run --project examples/Camelotia/Camelotia.Presentation.Avalonia -f net11.0 -c Release
+```
+
 To try one of the four container adapters without opening a window, run the [container startup example](src/examples/ContainerStartup/Program.cs). It registers the application's clock, starts Avalonia and checks that Splat resolves the same instance.
 
 ```sh

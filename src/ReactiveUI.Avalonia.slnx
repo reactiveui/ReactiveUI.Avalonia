@@ -22,6 +22,7 @@
     <File Path="Directory.Packages.props" />
   </Folder>
   <Folder Name="/Tests/">
+    <Project Path="examples/Camelotia/Camelotia.Tests/Camelotia.Tests.csproj" />
     <Project Path="examples/ReactiveUI.Avalonia.Example.Tests/ReactiveUI.Avalonia.Example.Tests.csproj" />
     <Project Path="tests/ReactiveUI.Avalonia.DryIoc1.Tests/ReactiveUI.Avalonia.DryIoc.Tests.csproj" />
     <Project Path="tests/ReactiveUI.Avalonia.Microsoft1.Tests/ReactiveUI.Avalonia.Microsoft.Tests.csproj" />
@@ -35,6 +36,13 @@
     <Project Path="examples/ReactiveUI.Avalonia.Example.Android/ReactiveUI.Avalonia.Example.Android.csproj" />
     <Project Path="examples/ReactiveUI.Avalonia.Example.Browser/ReactiveUI.Avalonia.Example.Browser.csproj" />
     <Project Path="examples/ReactiveUI.Avalonia.Example.Desktop/ReactiveUI.Avalonia.Example.Desktop.csproj" />
+  </Folder>
+  <Folder Name="/Examples/Camelotia/">
+    <File Path="examples/Camelotia/Directory.Packages.props" />
+    <File Path="examples/Camelotia/README.md" />
+    <Project Path="examples/Camelotia/Camelotia.Presentation.Avalonia/Camelotia.Presentation.Avalonia.csproj" />
+    <Project Path="examples/Camelotia/Camelotia.Presentation/Camelotia.Presentation.csproj" />
+    <Project Path="examples/Camelotia/Camelotia.Services/Camelotia.Services.csproj" />
   </Folder>
   <Project Path="ReactiveUI.Avalonia.Autofac/ReactiveUI.Avalonia.Autofac.csproj" />
   <Project Path="ReactiveUI.Avalonia.DryIoc/ReactiveUI.Avalonia.DryIoc.csproj" />

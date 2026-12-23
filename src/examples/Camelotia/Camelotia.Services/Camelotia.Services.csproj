@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>$(AvaloniaTargetFrameworks)</TargetFrameworks>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <PackageDescription>Cloud storage providers for the Camelotia example: Yandex Disk, Google Drive, VK Documents, GitHub, FTP, SFTP and the local file system.</PackageDescription>
+    <IsPackable>false</IsPackable>
+    <IsAotCompatible>false</IsAotCompatible>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Akavache" />
+    <PackageReference Include="FluentFTP" />
+    <PackageReference Include="Google.Apis.Drive.v3" />
+    <PackageReference Include="Octokit" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="Microsoft.Extensions.Http" />
+    <PackageReference Include="Refit" />
+    <PackageReference Include="Refit.HttpClientFactory" />
+    <PackageReference Include="ssh.net" />
+    <!-- Akavache depends on System.Reactive. The alias keeps System.Reactive's Subscribe extensions out of scope,
+         so every Subscribe call binds to ReactiveUI.Primitives (CS0121 otherwise). -->
+    <PackageReference Include="System.Reactive" Aliases="SystemReactive" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Camelotia.Tests" />
+  </ItemGroup>
+</Project>
