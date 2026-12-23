@@ -1,2 +1,4 @@
 ignore:
   - "src/tests/**"
+  # Camelotia is an example app with its own tests. Its coverage does not count toward the library's.
+  - "src/examples/Camelotia/**"
