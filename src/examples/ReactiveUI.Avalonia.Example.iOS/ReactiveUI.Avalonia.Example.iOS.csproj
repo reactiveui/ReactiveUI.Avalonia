@@ -1,8 +1,4 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup>
-    <AfterTargetFrameworkInferenceTargets>$(MSBuildThisFileDirectory)AppleSdk.props</AfterTargetFrameworkInferenceTargets>
-  </PropertyGroup>
-
   <!-- The iOS workload links an app only on macOS, so only macOS builds the iOS TFM. Every other host compiles a
        placeholder, the same approach as ReactiveUI's platform-apple example, so the solution builds on every OS.
        Pass -p:BuildAppleHead=true on a host with the iOS workload to compile the iOS code without linking it. -->
