@@ -5,6 +5,7 @@ using System.Reflection;
 using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Controls;
+using ReactiveUI.Binding;
 using Splat;
 
 namespace ReactiveUI.Avalonia.Tests;
@@ -283,6 +284,7 @@ public class AppBuilderExtensionsRegistrationTests
 
     /// <summary>A test view for TestVm with contract "C1".</summary>
     [ViewContract("C1")]
+    [ExcludeFromViewRegistration]
     public sealed class ContractedTestView : UserControl, IViewFor<TestVm>
     {
         /// <summary>Gets or sets the view model.</summary>
@@ -297,6 +299,7 @@ public class AppBuilderExtensionsRegistrationTests
     }
 
     /// <summary>A DI-backed test view for TestVm.</summary>
+    [ExcludeFromViewRegistration]
     public sealed class DiBackedView : UserControl, IViewFor<TestVm>
     {
         /// <summary>Gets or sets the view model.</summary>
