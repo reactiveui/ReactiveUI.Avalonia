@@ -1,0 +1,22 @@
+<rxui:ReactiveContentPage
+    x:Class="ReactiveUI.Avalonia.Example.Views.NoteListPage"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:rxui="using:ReactiveUI.Avalonia"
+    xmlns:vm="using:ReactiveUI.Avalonia.Example.ViewModels"
+    Header="{Binding Title}"
+    x:DataType="vm:NoteListViewModel">
+    <DockPanel Margin="24">
+        <TextBlock DockPanel.Dock="Top" Margin="0,0,0,12" Classes="subtitle" Text="{Binding Summary}" />
+        <Button
+            x:Name="OpenButton"
+            DockPanel.Dock="Bottom"
+            Margin="0,12,0,0"
+            Classes="primary"
+            Command="{Binding OpenNote}"
+            Content="Open note" />
+
+        <!-- No item template: ViewLocatorDataTemplate in App.axaml finds NoteRowView for each note. -->
+        <ListBox x:Name="NoteList" ItemsSource="{Binding Notes}" SelectedItem="{Binding SelectedNote}" />
+    </DockPanel>
+</rxui:ReactiveContentPage>

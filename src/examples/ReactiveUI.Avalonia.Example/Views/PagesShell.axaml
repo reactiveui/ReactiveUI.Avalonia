@@ -1,0 +1,19 @@
+<rxui:ReactiveDrawerPage
+    x:Class="ReactiveUI.Avalonia.Example.Views.PagesShell"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:rxui="using:ReactiveUI.Avalonia"
+    xmlns:views="using:ReactiveUI.Avalonia.Example.Views"
+    xmlns:vm="using:ReactiveUI.Avalonia.Example.ViewModels"
+    x:DataType="vm:PagesViewModel">
+    <rxui:ReactiveDrawerPage.Drawer>
+        <StackPanel Margin="16" Spacing="8">
+            <Button x:Name="NotesButton" Command="{Binding $parent[views:PagesShell].ViewModel.ShowNotes}" Content="Notes" />
+            <Button x:Name="TourButton" Command="{Binding $parent[views:PagesShell].ViewModel.ShowTour}" Content="Tour" />
+            <Button x:Name="HelpButton" Content="Help" />
+        </StackPanel>
+    </rxui:ReactiveDrawerPage.Drawer>
+    <rxui:ReactiveDrawerPage.Content>
+        <rxui:RoutedNavigationPage x:Name="Pages" Router="{Binding $parent[views:PagesShell].ViewModel.Router}" />
+    </rxui:ReactiveDrawerPage.Content>
+</rxui:ReactiveDrawerPage>

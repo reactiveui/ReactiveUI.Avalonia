@@ -2,7 +2,11 @@
     x:Class="ReactiveUI.Avalonia.Example.App"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:rxui="using:ReactiveUI.Avalonia"
     RequestedThemeVariant="Light">
+    <Application.DataTemplates>
+        <rxui:ViewLocatorDataTemplate />
+    </Application.DataTemplates>
     <Application.Styles>
         <FluentTheme />
         <StyleInclude Source="avares://ReactiveUI.Avalonia.Example/Views/ShowcaseStyles.axaml" />

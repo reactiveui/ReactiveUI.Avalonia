@@ -10,11 +10,16 @@ namespace ReactiveUI.Avalonia;
 #endif
 
 /// <summary>Provides automatic suspension and state persistence support for Avalonia applications.</summary>
-/// <remarks>Use this helper to enable automatic state persistence and restoration in Avalonia applications. Pass
+/// <remarks>
+/// <para>Use this helper to enable automatic state persistence and restoration in Avalonia applications. Pass
 /// the application's lifetime object to the constructor, and call OnFrameworkInitializationCompleted in your
 /// App.OnFrameworkInitializationCompleted method to signal application launch. This class integrates with ReactiveUI's
 /// RxSuspension system and handles application exit and unhandled exceptions to manage state persistence. It is not
-/// intended for use in design mode, where state persistence is disabled.</remarks>
+/// intended for use in design mode, where state persistence is disabled.</para>
+/// <para>A desktop lifetime saves when the app exits, and exit waits for the save. Android, iOS and browser apps have no
+/// exit event, so they save each time the app goes to the background. That save is not waited for, and the platform may
+/// stop the app soon after, so the suspension driver should write its state quickly.</para>
+/// </remarks>
 [System.Diagnostics.DebuggerDisplay("AutoSuspendHelper: {_shouldPersistState}")]
 public sealed class AutoSuspendHelper : IEnableLogger, IDisposable
 {
@@ -30,15 +35,31 @@ public sealed class AutoSuspendHelper : IEnableLogger, IDisposable
     /// <summary>The controlled lifetime whose exit event is observed.</summary>
     private readonly IControlledApplicationLifetime? _controlledLifetime;
 
+    /// <summary>Signals when the application returns from the background.</summary>
+    private readonly Signal<Unit> _isUnpausing = new();
+
+    /// <summary>The lifetime whose background events are observed when there is no exit event.</summary>
+    private readonly IActivatableLifetime? _activatableLifetime;
+
     /// <summary>Initializes a new instance of the <see cref="AutoSuspendHelper"/> class.</summary>
     /// <param name="lifetime">The application lifetime object used to determine how application exit and state persistence events are handled.
     /// Must not be null.</param>
-    /// <exception cref="NotSupportedException">Thrown if the specified application lifetime type is not supported for detecting application exit events.</exception>
+    /// <exception cref="NotSupportedException">Thrown if the lifetime has no exit event and the platform does not report when the app goes to the background.</exception>
     /// <exception cref="ArgumentNullException">Thrown if <paramref name="lifetime"/> is null.</exception>
     /// <remarks>If the application is running in design mode, state persistence is disabled. For supported
-    /// lifetimes, application exit events are wired to enable state persistence. This constructor should be called
-    /// after Avalonia application initialization is completed.</remarks>
+    /// lifetimes, application exit or background events are wired to enable state persistence. This constructor should be
+    /// called after Avalonia application initialization is completed.</remarks>
     public AutoSuspendHelper(IApplicationLifetime lifetime)
+        : this(lifetime, Application.Current?.TryGetFeature(typeof(IActivatableLifetime)) as IActivatableLifetime)
+    {
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="AutoSuspendHelper"/> class.</summary>
+    /// <param name="lifetime">The application lifetime.</param>
+    /// <param name="activatableLifetime">The platform's background events, or null when it has none.</param>
+    /// <exception cref="NotSupportedException">Thrown if neither argument reports when to save.</exception>
+    /// <exception cref="ArgumentNullException">Thrown if <paramref name="lifetime"/> is null.</exception>
+    internal AutoSuspendHelper(IApplicationLifetime lifetime, IActivatableLifetime? activatableLifetime)
     {
         RxSuspension.SuspensionHost.IsResuming = Observable.Never<Unit>();
         RxSuspension.SuspensionHost.IsLaunchingNew = _isLaunchingNew;
@@ -53,6 +74,15 @@ public sealed class AutoSuspendHelper : IEnableLogger, IDisposable
             this.Log().Debug("Using IControlledApplicationLifetime events to handle app exit.");
             _controlledLifetime = controlled;
             controlled.Exit += OnControlledApplicationLifetimeExit;
+            RxSuspension.SuspensionHost.ShouldPersistState = _shouldPersistState;
+        }
+        else if (lifetime is not null && activatableLifetime is not null)
+        {
+            this.Log().Debug("Using IActivatableLifetime events to handle the app going to the background.");
+            _activatableLifetime = activatableLifetime;
+            activatableLifetime.Deactivated += OnDeactivated;
+            activatableLifetime.Activated += OnActivated;
+            RxSuspension.SuspensionHost.IsUnpausing = _isUnpausing;
             RxSuspension.SuspensionHost.ShouldPersistState = _shouldPersistState;
         }
         else if (lifetime is not null)
@@ -90,8 +120,15 @@ public sealed class AutoSuspendHelper : IEnableLogger, IDisposable
             _controlledLifetime.Exit -= OnControlledApplicationLifetimeExit;
         }
 
+        if (_activatableLifetime is not null)
+        {
+            _activatableLifetime.Deactivated -= OnDeactivated;
+            _activatableLifetime.Activated -= OnActivated;
+        }
+
         AppDomain.CurrentDomain.UnhandledException -= OnUnhandledException;
         _shouldPersistState.Dispose();
+        _isUnpausing.Dispose();
         _isLaunchingNew.Dispose();
         _shouldInvalidateState.Dispose();
     }
@@ -102,6 +139,34 @@ public sealed class AutoSuspendHelper : IEnableLogger, IDisposable
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal void OnUnhandledException(object? sender, UnhandledExceptionEventArgs args) =>
         _shouldInvalidateState.OnNext(Unit.Default);
+
+    /// <summary>Asks for the state to be saved when the app goes to the background.</summary>
+    /// <param name="sender">The lifetime raising the event.</param>
+    /// <param name="args">Why the app was deactivated.</param>
+    private void OnDeactivated(object? sender, ActivatedEventArgs args)
+    {
+        if (args.Kind != ActivationKind.Background)
+        {
+            return;
+        }
+
+        // A browser cannot block its only thread, and an asynchronous save may need this one, so nothing waits here.
+        this.Log().Debug("The app went to the background.");
+        _shouldPersistState.OnNext(Disposable.Empty);
+    }
+
+    /// <summary>Reports that the app returned from the background.</summary>
+    /// <param name="sender">The lifetime raising the event.</param>
+    /// <param name="args">Why the app was activated.</param>
+    private void OnActivated(object? sender, ActivatedEventArgs args)
+    {
+        if (args.Kind != ActivationKind.Background)
+        {
+            return;
+        }
+
+        _isUnpausing.OnNext(Unit.Default);
+    }
 
     /// <summary>Handles the exit event for a controlled application lifetime, ensuring that any required state persistence actions are completed before shutdown.</summary>
     /// <param name="sender">The lifetime raising the exit event.</param>

@@ -43,6 +43,7 @@
                         <Button Classes="nav" Command="{Binding ShowOverview}" Content="Overview" />
                         <Button Classes="nav" Command="{Binding ShowMetrics}" Content="Live metrics" />
                         <Button Classes="nav" Command="{Binding ShowCommands}" Content="Command lab" />
+                        <Button Classes="nav" Command="{Binding ShowPages}" Content="Page navigation" />
                     </StackPanel>
                 </DockPanel>
             </Border>
@@ -52,6 +53,7 @@
             x:Name="RouterHost"
             Grid.Column="1"
             Margin="0"
+            NavigateBackOnBackRequested="True"
             Router="{Binding Router}">
             <rxui:RoutedViewHost.DefaultContent>
                 <Border Classes="panel" Margin="32">

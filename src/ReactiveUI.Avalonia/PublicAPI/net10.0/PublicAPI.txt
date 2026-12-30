@@ -71,6 +71,51 @@ public class LayoutViewHost : ReactiveUI.Avalonia.RoutedViewHost
 {
     public LayoutViewHost() { }
 }
+[System.Diagnostics.DebuggerDisplay("ReactiveCarouselPage: {ViewModel}")]
+public class ReactiveCarouselPage<TViewModel> : Avalonia.Controls.CarouselPage, ReactiveUI.Binding.IViewFor<TViewModel> where TViewModel : class
+{
+    public ReactiveCarouselPage() { }
+    public static readonly Avalonia.StyledProperty<TViewModel?> ViewModelProperty;
+    object? ReactiveUI.Binding.IViewFor.ViewModel { get; set; }
+    public TViewModel? ViewModel { get; set; }
+    protected virtual bool IsValidViewModelValue(object? value) { }
+}
+[System.Diagnostics.DebuggerDisplay("ReactiveContentPage: {ViewModel}")]
+public class ReactiveContentPage<TViewModel> : Avalonia.Controls.ContentPage, ReactiveUI.Binding.IViewFor<TViewModel> where TViewModel : class
+{
+    public ReactiveContentPage() { }
+    public static readonly Avalonia.StyledProperty<TViewModel?> ViewModelProperty;
+    object? ReactiveUI.Binding.IViewFor.ViewModel { get; set; }
+    public TViewModel? ViewModel { get; set; }
+    protected virtual bool IsValidViewModelValue(object? value) { }
+}
+[System.Diagnostics.DebuggerDisplay("ReactiveDrawerPage: {ViewModel}")]
+public class ReactiveDrawerPage<TViewModel> : Avalonia.Controls.DrawerPage, ReactiveUI.Binding.IViewFor<TViewModel> where TViewModel : class
+{
+    public ReactiveDrawerPage() { }
+    public static readonly Avalonia.StyledProperty<TViewModel?> ViewModelProperty;
+    object? ReactiveUI.Binding.IViewFor.ViewModel { get; set; }
+    public TViewModel? ViewModel { get; set; }
+    protected virtual bool IsValidViewModelValue(object? value) { }
+}
+[System.Diagnostics.DebuggerDisplay("ReactiveNavigationPage: {ViewModel}")]
+public class ReactiveNavigationPage<TViewModel> : Avalonia.Controls.NavigationPage, ReactiveUI.Binding.IViewFor<TViewModel> where TViewModel : class
+{
+    public ReactiveNavigationPage() { }
+    public static readonly Avalonia.StyledProperty<TViewModel?> ViewModelProperty;
+    object? ReactiveUI.Binding.IViewFor.ViewModel { get; set; }
+    public TViewModel? ViewModel { get; set; }
+    protected virtual bool IsValidViewModelValue(object? value) { }
+}
+[System.Diagnostics.DebuggerDisplay("ReactiveTabbedPage: {ViewModel}")]
+public class ReactiveTabbedPage<TViewModel> : Avalonia.Controls.TabbedPage, ReactiveUI.Binding.IViewFor<TViewModel> where TViewModel : class
+{
+    public ReactiveTabbedPage() { }
+    public static readonly Avalonia.StyledProperty<TViewModel?> ViewModelProperty;
+    object? ReactiveUI.Binding.IViewFor.ViewModel { get; set; }
+    public TViewModel? ViewModel { get; set; }
+    protected virtual bool IsValidViewModelValue(object? value) { }
+}
 [System.Diagnostics.DebuggerDisplay("ReactiveUserControl: {ViewModel}")]
 public class ReactiveUserControl<TViewModel> : Avalonia.Controls.UserControl, ReactiveUI.Binding.IViewFor<TViewModel> where TViewModel : class
 {
@@ -107,14 +152,29 @@ public class ReactiveWindowBase : Avalonia.Controls.Window, ReactiveUI.Binding.I
     protected virtual bool IsValidViewModelValue(object? value) { }
     protected override void OnPropertyChanged(Avalonia.AvaloniaPropertyChangedEventArgs change) { }
 }
+[System.Diagnostics.DebuggerDisplay("RoutedNavigationPage: {Router}")]
+public class RoutedNavigationPage : Avalonia.Controls.NavigationPage, ReactiveUI.Binding.IActivatableView, Splat.IEnableLogger
+{
+    public RoutedNavigationPage() { }
+    public static readonly Avalonia.StyledProperty<ReactiveUI.RoutingState?> RouterProperty;
+    public static readonly Avalonia.StyledProperty<string?> ViewContractProperty;
+    public ReactiveUI.RoutingState? Router { get; set; }
+    public string? ViewContract { get; set; }
+    public ReactiveUI.Binding.IViewLocator? ViewLocator { get; set; }
+    protected override void OnAttachedToVisualTree(Avalonia.VisualTreeAttachmentEventArgs e) { }
+    protected override void OnDetachedFromVisualTree(Avalonia.VisualTreeAttachmentEventArgs e) { }
+    protected override void OnPropertyChanged(Avalonia.AvaloniaPropertyChangedEventArgs change) { }
+}
 [System.Diagnostics.DebuggerDisplay("RoutedViewHost: {Router}")]
 public class RoutedViewHost : Avalonia.Controls.TransitioningContentControl, ReactiveUI.Binding.IActivatableView, Splat.IEnableLogger
 {
     public RoutedViewHost() { }
     public static readonly Avalonia.StyledProperty<object?> DefaultContentProperty;
+    public static readonly Avalonia.StyledProperty<bool> NavigateBackOnBackRequestedProperty;
     public static readonly Avalonia.StyledProperty<ReactiveUI.RoutingState?> RouterProperty;
     public static readonly Avalonia.StyledProperty<string?> ViewContractProperty;
     public object? DefaultContent { get; set; }
+    public bool NavigateBackOnBackRequested { get; set; }
     public ReactiveUI.RoutingState? Router { get; set; }
     protected override System.Type StyleKeyOverride { get; }
     public string? ViewContract { get; set; }
@@ -129,6 +189,16 @@ public sealed class ViewLayoutAttribute : System.Attribute
     public ViewLayoutAttribute(System.Type layoutType) { }
     [System.Diagnostics.CodeAnalysis.DynamicallyAccessedMembers(System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)]
     public System.Type LayoutType { get; }
+}
+[System.Diagnostics.DebuggerDisplay("ViewLocatorDataTemplate: {ViewContract}")]
+public class ViewLocatorDataTemplate : Avalonia.Controls.Templates.IDataTemplate, Splat.IEnableLogger
+{
+    public ViewLocatorDataTemplate() { }
+    public string? ViewContract { get; set; }
+    public ReactiveUI.Binding.IViewLocator? ViewLocator { get; set; }
+    public Avalonia.Controls.Control? Build(object? param) { }
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+    public virtual bool Match(object? data) { }
 }
 [System.Diagnostics.DebuggerDisplay("ViewModelViewHost: {ViewModel}")]
 public class ViewModelViewHost : Avalonia.Controls.TransitioningContentControl, ReactiveUI.Binding.IViewFor, Splat.IEnableLogger

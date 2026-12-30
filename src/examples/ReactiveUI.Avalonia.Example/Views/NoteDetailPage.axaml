@@ -1,0 +1,25 @@
+<rxui:ReactiveTabbedPage
+    x:Class="ReactiveUI.Avalonia.Example.Views.NoteDetailPage"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:rxui="using:ReactiveUI.Avalonia"
+    xmlns:views="using:ReactiveUI.Avalonia.Example.Views"
+    xmlns:vm="using:ReactiveUI.Avalonia.Example.ViewModels"
+    Header="{Binding Title}"
+    x:DataType="vm:NoteDetailViewModel">
+    <ContentPage Header="Read">
+        <TextBlock
+            x:Name="ReadText"
+            Margin="24"
+            Classes="subtitle"
+            Text="{Binding $parent[views:NoteDetailPage].ViewModel.Note.Text}" />
+    </ContentPage>
+    <ContentPage Header="Edit">
+        <TextBox
+            x:Name="EditText"
+            Margin="24"
+            AcceptsReturn="True"
+            Text="{Binding $parent[views:NoteDetailPage].ViewModel.Note.Text}"
+            TextWrapping="Wrap" />
+    </ContentPage>
+</rxui:ReactiveTabbedPage>

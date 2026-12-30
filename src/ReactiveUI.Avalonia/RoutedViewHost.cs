@@ -2,6 +2,8 @@
 // ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Runtime.CompilerServices;
+using System.Windows.Input;
+using Avalonia.VisualTree;
 
 #if REACTIVE_SHIM
 namespace ReactiveUI.Avalonia.Reactive;
@@ -20,6 +22,10 @@ namespace ReactiveUI.Avalonia;
 /// current view model.
 /// </para>
 /// <para>Bind IScreen.Router to RoutedViewHost.Router in a view whose view model implements IScreen.</para>
+/// <para>
+/// The host sets <see cref="TransitioningContentControl.IsTransitionReversed"/> on each navigation, so the page transition
+/// plays backwards when the navigation stack gets shorter.
+/// </para>
 /// <para>
 /// See <see href="https://reactiveui.net/docs/handbook/routing/">ReactiveUI routing documentation</see>.
 /// </para>
@@ -49,8 +55,18 @@ public class RoutedViewHost : TransitioningContentControl, IActivatableView, IEn
     public static readonly StyledProperty<object?> DefaultContentProperty =
         ViewModelViewHost.DefaultContentProperty.AddOwner<RoutedViewHost>();
 
+    /// <summary>Identifies the <see cref="NavigateBackOnBackRequested"/> styled property.</summary>
+    public static readonly StyledProperty<bool> NavigateBackOnBackRequestedProperty =
+        AvaloniaProperty.Register<RoutedViewHost, bool>(nameof(NavigateBackOnBackRequested));
+
     /// <summary>Stores the active navigation subscriptions while the host is attached to the visual tree.</summary>
     private CompositeDisposable? _navigationDisposables;
+
+    /// <summary>The router whose stack was last shown.</summary>
+    private RoutingState? _shownRouter;
+
+    /// <summary>The number of view models in the stack when it was last shown.</summary>
+    private int _shownDepth;
 
     /// <summary>Gets or sets the current routing state for the router, if available.</summary>
     public RoutingState? Router
@@ -79,8 +95,24 @@ public class RoutedViewHost : TransitioningContentControl, IActivatableView, IEn
     /// </remarks>
     public IViewLocator? ViewLocator { get; set; }
 
+    /// <summary>Gets or sets a value indicating whether the system back button navigates the router back.</summary>
+    /// <remarks>
+    /// This is off by default. When it is on, the host handles <see cref="TopLevel.BackRequested"/> while the router has a
+    /// view model to go back to. Otherwise the platform handles the request, which on Android leaves the app. When hosts
+    /// are nested, the innermost one that can go back does so.
+    /// </remarks>
+    public bool NavigateBackOnBackRequested
+    {
+        get => GetValue(NavigateBackOnBackRequestedProperty);
+        set => SetValue(NavigateBackOnBackRequestedProperty, value);
+    }
+
     /// <inheritdoc/>
     protected override Type StyleKeyOverride => typeof(TransitioningContentControl);
+
+    /// <summary>Gets a value indicating whether this host would act on a back request.</summary>
+    private bool CanHandleBackRequest =>
+        NavigateBackOnBackRequested && IsEffectivelyVisible && Router is { NavigationStack.Count: > 1 };
 
     /// <summary>Navigates to the view associated with the specified view model and contract.</summary>
     /// <param name="viewModel">The view model to display, or null to display the default content.</param>
@@ -91,6 +123,8 @@ public class RoutedViewHost : TransitioningContentControl, IActivatableView, IEn
     /// </remarks>
     internal void NavigateToViewModel(object? viewModel, string? contract)
     {
+        UpdateTransitionDirection();
+
         if (Router is null)
         {
             this.Log().Warn("Router property is null. Falling back to default content.");
@@ -141,6 +175,70 @@ public class RoutedViewHost : TransitioningContentControl, IActivatableView, IEn
         Observable.Return(GetCurrentViewModel(router))
             .Merge(router.CurrentViewModel.Select(static viewModel => (object?)viewModel));
 
+    /// <summary>Plays the next transition backwards when the router's stack is shorter than when it was last shown.</summary>
+    private void UpdateTransitionDirection()
+    {
+        var router = Router;
+        var depth = router?.NavigationStack.Count ?? 0;
+
+        // The control reads this at its next layout pass, so it has to be right before the content changes.
+        SetCurrentValue(IsTransitionReversedProperty, ReferenceEquals(router, _shownRouter) && depth < _shownDepth);
+        _shownRouter = router;
+        _shownDepth = depth;
+    }
+
+    /// <summary>Navigates the router back when the user asks to go back.</summary>
+    /// <param name="sender">The top level raising the event.</param>
+    /// <param name="e">The request, which is marked as handled when the router goes back.</param>
+    private void OnBackRequested(object? sender, RoutedEventArgs e)
+    {
+        // An outer host hears the request before the hosts inside it, so it has to give way to them.
+        if (e.Handled || !CanHandleBackRequest || LeaveToInnerHost(e))
+        {
+            return;
+        }
+
+        // A repeated request that arrives while the router is still going back must not reach the platform.
+        e.Handled = true;
+        ICommand navigateBack = Router!.NavigateBack;
+        if (navigateBack.CanExecute(null))
+        {
+            navigateBack.Execute(null);
+        }
+    }
+
+    /// <summary>Lets a host inside this one act on a back request.</summary>
+    /// <param name="e">The request, which is marked as handled when a page host acts on it.</param>
+    /// <returns><see langword="true"/> when an inner host has acted or will act.</returns>
+    private bool LeaveToInnerHost(RoutedEventArgs e)
+    {
+        foreach (var visual in this.GetVisualDescendants())
+        {
+            if (visual is RoutedViewHost { CanHandleBackRequest: true })
+            {
+                return true;
+            }
+
+            if (visual is not PageNavigationHost { IsEffectivelyVisible: true, Page: { } page })
+            {
+                continue;
+            }
+
+            // Only the pages know whether they can go back, so they are asked now. The page host skips a handled request.
+            var pageRequest = new RoutedEventArgs(Page.PageNavigationSystemBackButtonPressedEvent);
+            page.RaiseEvent(pageRequest);
+            if (!pageRequest.Handled)
+            {
+                continue;
+            }
+
+            e.Handled = true;
+            return true;
+        }
+
+        return false;
+    }
+
     /// <summary>Creates the active navigation subscriptions for an attached host.</summary>
     /// <param name="e">The visual tree attachment event arguments.</param>
     /// <returns>The created navigation subscriptions.</returns>
@@ -152,14 +250,16 @@ public class RoutedViewHost : TransitioningContentControl, IActivatableView, IEn
         var viewContract = this.GetObservable(ViewContractProperty);
         var viewModelSources = routerChanges
             .Select(static router => router is null ? Observable.Return<object?>(null) : CreateRouterViewModelObservable(router));
-#if REACTIVE_SHIM
-        var viewModels = System.Reactive.Linq.Observable.Switch(viewModelSources);
-#else
-        var viewModels = viewModelSources.SwitchTo();
-#endif
-        var navigation = viewModels
+        var navigation = ViewHostNavigation.FollowLatest(viewModelSources)
             .CombineLatest(viewContract, static (viewModel, contract) => new NavigationTarget(viewModel, contract));
 
-        return ViewHostNavigation.Subscribe(navigation, NavigateToViewModel);
+        var disposables = ViewHostNavigation.Subscribe(navigation, NavigateToViewModel);
+        if (TopLevel.GetTopLevel(this) is { } topLevel)
+        {
+            topLevel.BackRequested += OnBackRequested;
+            disposables.Add(Disposable.Create((Host: this, TopLevel: topLevel), static state => state.TopLevel.BackRequested -= state.Host.OnBackRequested));
+        }
+
+        return disposables;
     }
 }

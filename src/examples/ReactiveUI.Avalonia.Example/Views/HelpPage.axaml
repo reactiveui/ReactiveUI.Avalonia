@@ -1,0 +1,17 @@
+<rxui:ReactiveNavigationPage
+    x:Class="ReactiveUI.Avalonia.Example.Views.HelpPage"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:rxui="using:ReactiveUI.Avalonia"
+    xmlns:views="using:ReactiveUI.Avalonia.Example.Views"
+    xmlns:vm="using:ReactiveUI.Avalonia.Example.ViewModels"
+    Background="White"
+    x:DataType="vm:PagesViewModel">
+    <ContentPage Header="Help">
+        <StackPanel Margin="24" Spacing="16">
+            <TextBlock Classes="subtitle" Text="{Binding $parent[views:HelpPage].ViewModel.Summary}" />
+            <TextBlock Classes="subtitle" Text="This page is modal and has its own navigation bar. It is not in the router." />
+            <Button x:Name="CloseButton" Classes="primary" Content="Close" />
+        </StackPanel>
+    </ContentPage>
+</rxui:ReactiveNavigationPage>

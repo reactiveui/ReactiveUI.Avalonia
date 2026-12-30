@@ -69,6 +69,7 @@ internal static class ViewRegistrar
                     () => CreateView(viewType),
                     serviceType,
                     contract);
+                ScannedViewServices.Add(viewModelType, serviceType);
             }
         }
     }

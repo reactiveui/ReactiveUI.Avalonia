@@ -99,15 +99,30 @@ internal static class ViewModelPropertySync
         where TValue : class
     {
         if (change.Property == StyledElement.DataContextProperty
-            && ReferenceEquals(change.OldValue, view.GetValue(viewModelProperty))
+            && IsInStep(view, change.OldValue, view.GetValue(viewModelProperty))
             && isValidViewModelValue(change.NewValue))
         {
             view.SetCurrentValue(viewModelProperty, (TValue?)change.NewValue);
         }
         else if (change.Property == viewModelProperty
-                 && ReferenceEquals(change.OldValue, view.DataContext))
+                 && (ReferenceEquals(change.OldValue, view.DataContext) || InheritsItself(view)))
         {
             view.SetCurrentValue(StyledElement.DataContextProperty, change.NewValue);
         }
     }
+
+    /// <summary>Determines whether a data context matched the view model before it changed.</summary>
+    /// <param name="view">The view.</param>
+    /// <param name="dataContext">The data context before the change.</param>
+    /// <param name="viewModel">The current view model.</param>
+    /// <returns><see langword="true"/> when both were the same, or the view had no view model and was its own data context.</returns>
+    private static bool IsInStep(StyledElement view, object? dataContext, object? viewModel) =>
+        ReferenceEquals(dataContext, viewModel) || (viewModel is null && ReferenceEquals(dataContext, view));
+
+    /// <summary>Determines whether the view is its own data context without anyone having asked for that.</summary>
+    /// <param name="view">The view.</param>
+    /// <returns><see langword="true"/> when the inherited data context is the view itself.</returns>
+    /// <remarks>Avalonia's page hosts make each page the data context of the presenter that holds it.</remarks>
+    private static bool InheritsItself(StyledElement view) =>
+        ReferenceEquals(view.DataContext, view) && !view.IsSet(StyledElement.DataContextProperty);
 }
