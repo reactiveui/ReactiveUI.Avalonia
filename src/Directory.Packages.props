@@ -8,7 +8,7 @@
          same release pipeline and always share a version. -->
     <RoslynCommonAnalyzersVersion>5.6.2</RoslynCommonAnalyzersVersion>
     <ReactiveUIPrimitivesVersion>11.2.0</ReactiveUIPrimitivesVersion>
-    <ReactiveUIBindingVersion>13.0.0</ReactiveUIBindingVersion>
+    <ReactiveUIBindingVersion>13.0.1</ReactiveUIBindingVersion>
     <AndroidXLifecycleVersion>2.11.1</AndroidXLifecycleVersion>
   </PropertyGroup>
 
@@ -26,12 +26,12 @@
     <PackageVersion Include="Xamarin.AndroidX.Lifecycle.ViewModelSavedState" Version="$(AndroidXLifecycleVersion)" />
     <PackageVersion Include="Microsoft.SourceLink.GitHub" Version="11.0.101" />
     <PackageVersion Include="MinVer" Version="8.0.0" />
-    <PackageVersion Include="ReactiveUI" Version="28.1.0" />
+    <PackageVersion Include="ReactiveUI" Version="29.0.1" />
     <PackageVersion Include="ReactiveUI.Primitives" Version="$(ReactiveUIPrimitivesVersion)" />
     <PackageVersion Include="ReactiveUI.Primitives.Reactive" Version="$(ReactiveUIPrimitivesVersion)" />
     <PackageVersion Include="ReactiveUI.Primitives.Avalonia" Version="$(ReactiveUIPrimitivesVersion)" />
     <PackageVersion Include="ReactiveUI.Primitives.Avalonia.Reactive" Version="$(ReactiveUIPrimitivesVersion)" />
-    <PackageVersion Include="ReactiveUI.Reactive" Version="28.1.0" />
+    <PackageVersion Include="ReactiveUI.Reactive" Version="29.0.1" />
     <PackageVersion Include="ReactiveUI.Binding.Avalonia" Version="$(ReactiveUIBindingVersion)" />
     <PackageVersion Include="ReactiveUI.Binding.Avalonia.Reactive" Version="$(ReactiveUIBindingVersion)" />
     <PackageVersion Include="Splat" Version="$(SplatVersion)" />
