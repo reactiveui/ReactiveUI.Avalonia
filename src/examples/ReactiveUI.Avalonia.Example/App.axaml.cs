@@ -29,6 +29,11 @@ public sealed class App : Application
         resolver.Register<IViewFor<MetricsViewModel>>(static () => new MetricsView());
         resolver.Register<IViewFor<CommandLabViewModel>>(static () => new CommandLabView());
         resolver.Register<IViewFor<FeatureViewModel>>(static () => new FeatureView());
+        resolver.Register<IViewFor<PagesViewModel>>(static () => new PagesView());
+        resolver.Register<IViewFor<NoteListViewModel>>(static () => new NoteListPage());
+        resolver.Register<IViewFor<NoteViewModel>>(static () => new NoteRowView());
+        resolver.Register<IViewFor<NoteDetailViewModel>>(static () => new NoteDetailPage());
+        resolver.Register<IViewFor<TourViewModel>>(static () => new TourPage());
         resolver.Register(static () => new PerformanceMetricCardView(), typeof(IViewFor<MetricCardViewModel>), "performance");
         resolver.Register(static () => new MemoryMetricCardView(), typeof(IViewFor<MetricCardViewModel>), "memory");
     }
@@ -71,8 +76,8 @@ public sealed class App : Application
                 {
                     var shell = CreateShell(AppLocator.Current);
 
-                    // A single-view lifetime has no exit event, so the session is not persisted.
-                    shell.SessionStatus = ShowcaseSession.UnavailableStatus;
+                    // This lifetime has no exit event. The session saves in the background, for as long as the app runs.
+                    new ShowcaseSession(singleView, shell, ShowcaseSession.DefaultPath()).Start();
                     singleView.MainView = new MainView { ViewModel = shell };
                     break;
                 }

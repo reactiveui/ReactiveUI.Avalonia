@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 using System.Runtime.CompilerServices;
 using System.Text.Json;
+using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using ReactiveUI;
 using ReactiveUI.Avalonia.Example.Models;
@@ -33,7 +34,7 @@ public sealed class ShowcaseSession : IDisposable
     private readonly MultipleDisposable _subscriptions = new();
 
     /// <summary>Initializes a new instance of the <see cref="ShowcaseSession"/> class.</summary>
-    /// <param name="lifetime">The running application lifetime. Only a controlled lifetime can persist a session.</param>
+    /// <param name="lifetime">The running application lifetime. It must report the app's exit, or the platform must report the app going to the background.</param>
     /// <param name="shell">The shell to persist.</param>
     /// <param name="path">The settings file path, or <see langword="null"/> when the platform has no session storage.</param>
     public ShowcaseSession(IApplicationLifetime lifetime, MainViewModel shell, string? path)
@@ -42,14 +43,14 @@ public sealed class ShowcaseSession : IDisposable
     }
 
     /// <summary>Initializes a new instance of the <see cref="ShowcaseSession"/> class.</summary>
-    /// <param name="lifetime">The running application lifetime. Only a controlled lifetime can persist a session.</param>
+    /// <param name="lifetime">The running application lifetime. It must report the app's exit, or the platform must report the app going to the background.</param>
     /// <param name="shell">The shell to persist.</param>
     /// <param name="path">The settings file path, or <see langword="null"/> when the platform has no session storage.</param>
     /// <param name="invalidation">Signals that saved state is invalid, or <see langword="null"/> to use the suspension host.</param>
     internal ShowcaseSession(IApplicationLifetime lifetime, MainViewModel shell, string? path, IObservable<Unit>? invalidation)
     {
         _shell = shell;
-        if (path is null || lifetime is not IControlledApplicationLifetime)
+        if (path is null || !CanPersist(lifetime))
         {
             return;
         }
@@ -127,6 +128,13 @@ public sealed class ShowcaseSession : IDisposable
         }
     }
 
+    /// <summary>Determines whether the platform reports a moment to save the session.</summary>
+    /// <param name="lifetime">The running application lifetime.</param>
+    /// <returns><see langword="true"/> when the app reports its exit, or when it goes to the background.</returns>
+    private static bool CanPersist(IApplicationLifetime lifetime) =>
+        lifetime is IControlledApplicationLifetime
+        || Application.Current?.TryGetFeature(typeof(IActivatableLifetime)) is IActivatableLifetime;
+
     /// <summary>Restores the last session or reports a recoverable storage error.</summary>
     /// <exception cref="JsonException">Thrown when <c>JsonSerializer.Deserialize(File.ReadAllText(_path), ShowcaseJsonContext.Default.ShowcaseState)</c> is <see langword="null"/>.</exception>
     private void Restore()
@@ -135,7 +143,7 @@ public sealed class ShowcaseSession : IDisposable
         {
             if (!File.Exists(_path))
             {
-                _shell.SessionStatus = "New session. Input and threshold save on exit.";
+                _shell.SessionStatus = "New session. Input and threshold save when you leave the app.";
                 return;
             }
 

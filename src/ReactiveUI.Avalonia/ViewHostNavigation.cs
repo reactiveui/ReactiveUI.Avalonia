@@ -28,6 +28,13 @@ internal static class ViewHostNavigation
     {
         var locator = viewLocator ?? CurrentViewLocator.GetCurrent();
         var viewInstance = locator.ResolveView(viewModel, contract);
+
+        // A custom locator that returns null means there is no view, so only the default one gets the fallback.
+        if (viewInstance is null && locator is DefaultViewLocator)
+        {
+            viewInstance = ScannedViewServices.Resolve(viewModel, contract);
+        }
+
         if (viewInstance is null)
         {
             LogMissingView(host, viewModel, contract);
@@ -60,6 +67,18 @@ internal static class ViewHostNavigation
 
         return new() { subscription };
     }
+
+    /// <summary>Follows the most recent of the supplied streams.</summary>
+    /// <typeparam name="T">The element type.</typeparam>
+    /// <param name="sources">The streams to follow, one at a time.</param>
+    /// <returns>The values of whichever stream arrived last.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    internal static IObservable<T> FollowLatest<T>(IObservable<IObservable<T>> sources) =>
+#if REACTIVE_SHIM
+        System.Reactive.Linq.Observable.Switch(sources);
+#else
+        sources.SwitchTo();
+#endif
 
     /// <summary>Disposes the supplied subscriptions and clears the reference.</summary>
     /// <param name="disposables">The subscriptions to release.</param>

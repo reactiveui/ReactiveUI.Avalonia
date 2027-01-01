@@ -13,7 +13,7 @@
 
 </div>
 
-This package provides [ReactiveUI](https://reactiveui.net/) bindings and helpers for the [Avalonia UI](https://avaloniaui.net/) framework, enabling you to build composable, cross-platform model-view-viewmodel (MVVM) applications for Windows, macOS, and Linux.
+This package provides [ReactiveUI](https://reactiveui.net/) bindings and helpers for the [Avalonia UI](https://avaloniaui.net/) framework, enabling you to build composable, cross-platform model-view-viewmodel (MVVM) applications for Windows, macOS, Linux, Android, iOS and the browser.
 
 ## Packages
 
@@ -167,12 +167,12 @@ public static AppBuilder BuildAvaloniaApp() => AppBuilder
 
 Notes
 - `UseReactiveUI` registers the package-owned Avalonia scheduler from `ReactiveUI.Primitives.Avalonia` (or `ReactiveUI.Primitives.Avalonia.Reactive`) as ReactiveUI's main-thread sequencer/scheduler, and registers the Avalonia-specific activation and binding services.
-- `RegisterReactiveUIViewsFromEntryAssembly()` scans your entry assembly and registers any types implementing `IViewFor<TViewModel>` for view location/navigation.
+- `RegisterReactiveUIViewsFromEntryAssembly()` scans your entry assembly and registers any types implementing `IViewFor<TViewModel>` for view location/navigation. In a C# project the ReactiveUI source generator registers most views at build time, so you need the scan for views it cannot see, such as those in F# or Visual Basic projects or in prebuilt assemblies.
 - For existing apps, you can keep using `UseReactiveUI()` without a DI container and register services into `Splat` directly if you prefer.
 
 ## Manual setup (without container mixins)
 
-You can configure a custom container using the generic `UseReactiveUIWithDIContainer` if you don’t use one of the provided integrations:
+You can configure a custom container using the generic `UseReactiveUIWithDIContainer` if you do not use one of the provided integrations. All four arguments are required:
 
 ```csharp
 AppBuilder
@@ -183,7 +183,11 @@ AppBuilder
         {
             // configure container
         },
-        dependencyResolverFactory: container => new MySplatResolver(container))
+        dependencyResolverFactory: container => new MySplatResolver(container),
+        configureReactiveUI: rxui =>
+        {
+            // Optional ReactiveUI customizations
+        })
     .RegisterReactiveUIViewsFromEntryAssembly();
 ```
 
@@ -220,7 +224,7 @@ public class MyViewModel : ReactiveObject
 // MainView.axaml.cs
 using ReactiveUI;
 using ReactiveUI.Avalonia;
-using System.Reactive.Disposables;
+using ReactiveUI.Primitives;
 
 public partial class MainView : ReactiveUserControl<MyViewModel>
 {
@@ -251,20 +255,25 @@ Key extension methods on `AppBuilder`:
 - `UseReactiveUIWithDIContainer<TContainer>(...)` — bring-your-own container integration via an `IDependencyResolver`
 
 Important types registered by default:
-- `IActivationForViewFetcher` ? `AvaloniaActivationForViewFetcher`
-- `IPropertyBindingHook` ? `AutoDataTemplateBindingHook`
+- `IActivationForViewFetcher`: `AvaloniaActivationForViewFetcher`
+- `IPropertyBindingHook`: `AutoDataTemplateBindingHook`
 - `AvaloniaBindingModule` from `ReactiveUI.Binding.Avalonia`, which registers the property observer, the command binder and the view thread invoker. Those types live in that package; see its [threading page](https://www.reactiveui.net/docs/binding/threading/avalonia/).
 - The main-thread sequencer/scheduler set to the matching `ReactiveUI.Primitives.Avalonia.*` `AvaloniaScheduler.Instance`
 
 Controls and helpers:
-- `RoutedViewHost` — view host that displays the view for the current `RoutingState`
-- `LayoutViewHost` — a `RoutedViewHost` that wraps the routed view in the layout named by `[ViewLayout]`
-- `ViewLayoutAttribute` — names the layout for a view, on the view or on its view model
-- `ReactiveUserControl<TViewModel>`, `ReactiveWindow<TViewModel>` — base classes for reactive views
+- `RoutedViewHost`: displays the view for the current view model in a `RoutingState`
+- `RoutedNavigationPage`: an Avalonia `NavigationPage` that shows one page for each view model in a `RoutingState`
+- `LayoutViewHost`: a `RoutedViewHost` that wraps the routed view in the layout named by `[ViewLayout]`
+- `ViewLayoutAttribute`: names the layout for a view, on the view or on its view model
+- `ViewModelViewHost`: displays the view for one view model
+- `ViewLocatorDataTemplate`: lets any content control or items control display a view model's view
+- `ReactiveUserControl<TViewModel>`, `ReactiveWindow<TViewModel>`: base classes for reactive views
+- `ReactiveContentPage<TViewModel>`, `ReactiveNavigationPage<TViewModel>`, `ReactiveTabbedPage<TViewModel>`, `ReactiveDrawerPage<TViewModel>`, `ReactiveCarouselPage<TViewModel>`: base classes for reactive pages
+- `AutoSuspendHelper`: tells ReactiveUI when to save and restore the app's state
 
 ### ReactiveUI.Avalonia.Autofac
 
-Extension methods on `AppBuilder` (namespace `Avalonia.ReactiveUI.Splat`):
+Extension methods on `AppBuilder` (namespace `ReactiveUI.Avalonia.Splat`):
 - `UseReactiveUIWithAutofac(Action<ContainerBuilder> containerConfig, Action<AutofacDependencyResolver>? withResolver = null)`
 - `UseReactiveUIWithAutofac(Action<ContainerBuilder> containerConfig, Action<AutofacDependencyResolver>? withResolver = null, Action<ReactiveUIBuilder>? withReactiveUIBuilder = null)`
 
@@ -308,10 +317,10 @@ Welcome to the `ReactiveUI.Avalonia` guide! This tutorial walks you through sett
 
 #### 1. Installation
 
-Add the `ReactiveUI.Avalonia` package to your Avalonia application project file.
+Add the latest `ReactiveUI.Avalonia` package to your Avalonia application project. Its major version matches Avalonia's.
 
-```xml
-<PackageReference Include="ReactiveUI.Avalonia" Version="11.3.0" />
+```powershell
+dotnet add package ReactiveUI.Avalonia
 ```
 
 #### 2. Initialization (recommended)
@@ -332,7 +341,7 @@ using ReactiveUI;
 
 public class MyViewModel : ReactiveObject
 {
-    private string _greeting;
+    private string _greeting = string.Empty;
 
     public string Greeting
     {
@@ -362,7 +371,7 @@ public class MyViewModel : ReactiveObject
 // MainView.axaml.cs
 using ReactiveUI;
 using ReactiveUI.Avalonia;
-using System.Reactive.Disposables;
+using ReactiveUI.Primitives;
 
 public partial class MainView : ReactiveUserControl<MyViewModel>
 {
@@ -384,10 +393,13 @@ public partial class MainView : ReactiveUserControl<MyViewModel>
 
 Add a command to the view model and bind it in the view.
 
+The lean packages use `RxVoid` from ReactiveUI.Primitives where System.Reactive has `Unit`. With a `.Reactive` package, use
+`System.Reactive.Unit` instead.
+
 ```csharp
 using ReactiveUI;
 using System;
-using System.Reactive;
+using Unit = ReactiveUI.Primitives.RxVoid;
 
 public class MyViewModel : ReactiveObject
 {
@@ -434,12 +446,22 @@ Set up a router and display views based on navigation state.
 
 ```csharp
 using ReactiveUI;
+using ReactiveUI.Primitives;
 
 public class AppViewModel : ReactiveObject, IScreen
 {
     public RoutingState Router { get; } = new RoutingState();
 
-    public AppViewModel() => _ = Router.Navigate.Execute(new MyViewModel()).Subscribe();
+    public AppViewModel() => _ = Router.Navigate.Execute(new HomeViewModel(this)).Subscribe();
+}
+
+public class HomeViewModel : ReactiveObject, IRoutableViewModel
+{
+    public HomeViewModel(IScreen screen) => HostScreen = screen;
+
+    public string? UrlPathSegment => "home";
+
+    public IScreen HostScreen { get; }
 }
 ```
 
@@ -458,16 +480,22 @@ the navigation.
 </Window>
 ```
 
-Register views manually or scan assemblies:
+In a C# project, the source generator registers a view such as `HomeView : ReactiveUserControl<HomeViewModel>` for you.
+Scan assemblies for the views it cannot see:
 
 ```csharp
-using ReactiveUI;
-using ReactiveUI.Avalonia;
-using Splat;
-
-Locator.CurrentMutable.Register(() => new MainView(), typeof(IViewFor<MyViewModel>));
-// or:
 AppBuilder.Configure<App>().UseReactiveUI().RegisterReactiveUIViewsFromEntryAssembly();
+```
+
+#### Going back
+
+The page transition plays backwards when the router goes back. The host sets `IsTransitionReversed` to do this.
+
+Set `NavigateBackOnBackRequested` to let the system back button, such as the one on Android, navigate the router back.
+It is off by default. When there is nothing to go back to, the platform handles the button as usual.
+
+```xml
+<rxui:RoutedViewHost Router="{Binding Router}" NavigateBackOnBackRequested="True" />
 ```
 
 ### Chapter 4: Sharing a layout with `LayoutViewHost`
@@ -517,6 +545,104 @@ How the host treats layouts during navigation:
 - A view that names a different layout type gets a new layout.
 - A view with no `[ViewLayout]` is shown directly, and the host lets go of the previous layout.
 - If the layout type does not lead to a `ContentControl`, the host logs a warning and shows the view directly.
+
+### Chapter 5: Navigating with pages
+
+Avalonia 12 has pages with a navigation bar, a back button and swipe gestures. `RoutedNavigationPage` keeps a page stack
+in step with your router:
+
+```xml
+<PageNavigationHost>
+    <PageNavigationHost.Page>
+        <rxui:RoutedNavigationPage Router="{Binding $parent[PageNavigationHost].((app:AppViewModel)DataContext).Router}" />
+    </PageNavigationHost.Page>
+</PageNavigationHost>
+```
+
+`PageNavigationHost` passes the system back button to the page and keeps content clear of the screen's edges. It also makes
+the page its own data context, so the binding asks the host for your view model. `app` is the XML namespace of
+`AppViewModel`.
+
+Derive a page from `ReactiveContentPage<TViewModel>` and set `Header` for the title in the navigation bar:
+
+```csharp
+public partial class HomePage : ReactiveContentPage<HomeViewModel>
+{
+    public HomePage()
+    {
+        InitializeComponent();
+        Header = "Home";
+    }
+}
+```
+
+How the pages and the router follow each other:
+
+- Navigating the router pushes or pops pages.
+- When the user goes back, the view model leaves the router.
+- If a page cancels the navigation, the router is put back to match the pages.
+- A view that is not a page is placed in a `ContentPage`.
+- Each view model in the stack needs its own page, so do not mark these views with `[SingleInstanceView]`.
+- The last page stays when the router's stack is cleared, because a navigation page cannot be empty.
+
+The [example application](src/examples/ReactiveUI.Avalonia.Example/README.md) has a page demo with a drawer, tabs, a carousel
+and a modal page.
+
+### Chapter 6: Showing view models in any control
+
+Add `ViewLocatorDataTemplate` to your application, and any `ContentControl` or `ItemsControl` can show a view model's view:
+
+```xml
+<Application.DataTemplates>
+    <rxui:ViewLocatorDataTemplate />
+</Application.DataTemplates>
+```
+
+```xml
+<ContentControl Content="{Binding SelectedItem}" />
+```
+
+The template handles view models that implement `IReactiveObject`, such as those that derive from `ReactiveObject`.
+Override `Match` to handle others. Set `ViewContract` to pick between several views for one view model.
+
+### Chapter 7: Saving state
+
+`AutoSuspendHelper` tells ReactiveUI when to save and restore your app's state. First name the state type when you set up
+ReactiveUI:
+
+```csharp
+.UseReactiveUI(rxui => rxui.WithSuspensionHost<AppState>())
+```
+
+Then connect the pieces in your `App` class. `AppStateJsonContext` is a System.Text.Json source generation context for
+your state type. `MySuspensionDriver` is your `ISuspensionDriver`, which reads and writes the saved state:
+
+```csharp
+using ReactiveUI;
+using ReactiveUI.Avalonia;
+using ReactiveUI.Interfaces;
+
+// In App:
+private AutoSuspendHelper? _suspendHelper;
+
+public override void OnFrameworkInitializationCompleted()
+{
+    var host = (ISuspensionHost<AppState>)RxSuspension.SuspensionHost;
+    host.CreateNewAppStateTyped = () => new AppState();
+    _suspendHelper = new AutoSuspendHelper(ApplicationLifetime!);
+    host.SetupDefaultSuspendResume(AppStateJsonContext.Default.AppState, new MySuspensionDriver());
+    _suspendHelper.OnFrameworkInitializationCompleted();
+
+    base.OnFrameworkInitializationCompleted();
+}
+```
+
+| Platform | When the state is saved | Does anything wait for the save? |
+| --- | --- | --- |
+| Desktop | When the app exits | Yes, the exit does |
+| Android, iOS and browser | Each time the app goes to the background | No |
+
+On Android, iOS and the browser the platform may stop the app soon after it goes to the background, so save quickly there.
 
 ## Thanks
 

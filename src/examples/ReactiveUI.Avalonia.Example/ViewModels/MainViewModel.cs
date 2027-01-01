@@ -23,6 +23,7 @@ public sealed class MainViewModel : ViewModelBase, IScreen
         ShowOverview = Track(ReactiveCommand.Create(() => Navigate(_overview)));
         ShowMetrics = Track(ReactiveCommand.Create(() => Navigate(Metrics)));
         ShowCommands = Track(ReactiveCommand.Create(() => Navigate(Commands)));
+        ShowPages = Track(ReactiveCommand.Create(() => Navigate(Pages)));
         GoBack = Router.NavigateBack;
         Reset = Track(ReactiveCommand.Create(ResetNavigation));
 
@@ -42,6 +43,9 @@ public sealed class MainViewModel : ViewModelBase, IScreen
     /// <summary>Gets the commands page view model.</summary>
     public CommandLabViewModel Commands { get; private set; } = null!;
 
+    /// <summary>Gets the page navigation view model.</summary>
+    public PagesViewModel Pages { get; private set; } = null!;
+
     /// <summary>Gets the command that navigates to the overview.</summary>
     public ReactiveCommand<Unit, Unit> ShowOverview { get; }
 
@@ -50,6 +54,9 @@ public sealed class MainViewModel : ViewModelBase, IScreen
 
     /// <summary>Gets the command that navigates to the command lab.</summary>
     public ReactiveCommand<Unit, Unit> ShowCommands { get; }
+
+    /// <summary>Gets the command that navigates to the page navigation demo.</summary>
+    public ReactiveCommand<Unit, Unit> ShowPages { get; }
 
     /// <summary>Gets the command that navigates back.</summary>
     public ReactiveCommand<Unit, IRoutableViewModel> GoBack { get; }
@@ -116,6 +123,7 @@ public sealed class MainViewModel : ViewModelBase, IScreen
         _overview = new(this);
         Metrics = Track(new MetricsViewModel(this, metricsService));
         Commands = Track(new CommandLabViewModel(this));
+        Pages = Track(PagesViewModel.Create(this));
         ResetNavigation();
     }
 }

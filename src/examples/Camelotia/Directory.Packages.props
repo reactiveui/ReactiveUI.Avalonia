@@ -5,7 +5,7 @@
        declared in src/Directory.Packages.props would also change what the shipped libraries depend on. -->
   <PropertyGroup>
     <AkavacheVersion>15.0.0</AkavacheVersion>
-    <RefitVersion>18.2.1</RefitVersion>
+    <RefitVersion>18.3.0</RefitVersion>
   </PropertyGroup>
 
   <Choose>
@@ -33,7 +33,7 @@
 
   <ItemGroup Label="ReactiveUI packages">
     <PackageVersion Include="ReactiveUI.Validation" Version="9.0.0" />
-    <PackageVersion Include="ReactiveUI.SourceGenerators" Version="7.2.0" />
+    <PackageVersion Include="ReactiveUI.SourceGenerators" Version="8.0.1" />
     <PackageVersion Include="ReactiveUI.Primitives.ObservableEvents" Version="$(ReactiveUIPrimitivesVersion)" />
     <PackageVersion Include="Akavache" Version="$(AkavacheVersion)" />
     <PackageVersion Include="Akavache.Sqlite3" Version="$(AkavacheVersion)" />

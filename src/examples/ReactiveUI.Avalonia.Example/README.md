@@ -55,14 +55,24 @@ dotnet build examples/ReactiveUI.Avalonia.Example.iOS/ReactiveUI.Avalonia.Exampl
 - **Framework.** Avalonia 12.1's SkiaSharp 3.x and HarfBuzzSharp native libraries do not link with the .NET 11 WebAssembly toolchain. The browser example stays on .NET 10 until the [upstream dependency issue](https://github.com/AvaloniaUI/Avalonia/issues/21700) is resolved in a compatible Avalonia release.
 - **Metrics.** `Process` is not supported in a browser. `App.RegisterViews` registers `BrowserMachineMetricsService` there. It reports managed memory (`GC.GetTotalMemory`), the gen0 collection count (`GC.CollectionCount`) and uptime (`Environment.TickCount64`). The CPU percentage is always 0. The thread count is always 1. The working-set card shows managed memory.
 - **Session storage.** A browser has no `LocalApplicationData` folder. `ShowcaseSession.DefaultPath()` returns `null` there, so the session does nothing. The input and threshold reset on each launch. The sidebar says so.
-- **Single-view platforms.** Android and iOS also use a single-view lifetime. That lifetime has no exit event for `AutoSuspendHelper`, so they do not persist the session either. Only the desktop lifetime does.
+- **Single-view platforms.** Android and iOS also use a single-view lifetime, which has no exit event. `AutoSuspendHelper` saves the session there each time the app goes to the background.
 - **Trimming.** The browser head sets `PublishTrimmed` to `false`. Trimming the showcase gives 12 IL2026 warnings, all from its reflection-based bindings.
 
 ## What it shows
 
 The app demonstrates:
 
-- `RoutedViewHost` navigation with home, metrics, commands, back, and reset flows.
+- `RoutedViewHost` navigation with home, metrics, commands, back, and reset flows. `NavigateBackOnBackRequested` lets the system back button on Android go back too.
+- `RoutedNavigationPage` keeps a stack of Avalonia pages in step with a second router. The page demo uses all five page base classes:
+
+  | Class | Page in the demo |
+  | --- | --- |
+  | `ReactiveDrawerPage<T>` | `PagesShell`, whose drawer holds the menu |
+  | `ReactiveContentPage<T>` | `NoteListPage`, the list of notes |
+  | `ReactiveTabbedPage<T>` | `NoteDetailPage`, with tabs to read and edit a note |
+  | `ReactiveCarouselPage<T>` | `TourPage`, which you swipe through |
+  | `ReactiveNavigationPage<T>` | `HelpPage`, a modal page with its own navigation bar |
+- `ViewLocatorDataTemplate` in `App.axaml` lets the plain `ListBox` in `NoteListPage` show each note's view.
 - `ViewModelViewHost` resolution with explicit view contracts for reusable metric cards.
 - Live local machine measurements from `Process`, `GC`, and `Environment` without network or fake feed data.
 - One-way and two-way bindings, `ReactiveCommand` can-execute, async execution, error reporting, and interactions.
@@ -70,14 +80,15 @@ The app demonstrates:
 - `WhenActivated` lifetime wiring in views and view models.
 - Avalonia property subjects through `GetSubject` and `GetBindingSubject` on a color intensity preview.
 - `AutoDataTemplateBindingHook` resolves the overview's feature rows from an `ItemsControl` with no explicit item template.
-- `AutoSuspendHelper` restores the command input and CPU threshold on launch, persists them on exit, and invalidates the saved state after an unhandled exception.
+- `AutoSuspendHelper` restores the command input and CPU threshold on launch, persists them on exit or when a mobile app goes to the background, and invalidates the saved state after an unhandled exception.
 
 Try these flows:
 
 1. Open **Live metrics**. The CPU, working-set, and managed-heap cards show measurements from this application process. The sample count advances every second while this page is active. Move the threshold slider and watch the computed warning label and property-subject preview.
 2. Open **Command lab**. Clear the input to disable **Run async command**, then enter a work item and run it. The command captures its input before awaiting work. **Trigger failure** deliberately throws; `ThrownExceptions` delivers the error as a value, and the active view handles an `Interaction` to acknowledge it inline.
 3. Use **Back** and **Reset**. Navigation starts before the host attaches, exercising the initial-route regression. Leaving a page disposes its activation subscriptions and bindings; returning reconnects them.
-4. On desktop, close and reopen the application. Your input and threshold return. The small JSON file lives at `Environment.SpecialFolder.LocalApplicationData/ReactiveUI.Avalonia.Example/session.json`. Storage errors are reported in the sidebar, and the shutdown deferral is always released.
+4. Open **Page navigation**. Select a note and open it, edit it on the second tab, then go back with the button in the navigation bar. The list shows your change and keeps your selection. Open the menu for the tour and the modal help page.
+5. On desktop, close and reopen the application. Your input and threshold return. The small JSON file lives at `Environment.SpecialFolder.LocalApplicationData/ReactiveUI.Avalonia.Example/session.json`. Storage errors are reported in the sidebar, and the shutdown deferral is always released.
 
 `ExampleAppBuilderExtensions` composes the Microsoft DI provider and registers all views before the app is built. The core, Autofac, DryIoc, Microsoft DI, and Ninject integrations are covered by the package tests; this single application chooses Microsoft DI to keep the walkthrough compact. The executable has no `ReactiveUI.Primitives.Reactive` or System.Reactive dependency.
 

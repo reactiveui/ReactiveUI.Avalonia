@@ -5,10 +5,12 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 using ReactiveUI.Avalonia.Example.ViewModels;
+using ReactiveUI.Binding;
 
 namespace ReactiveUI.Avalonia.Example.Views;
 
 /// <summary>The desktop window that hosts <see cref="MainView"/>.</summary>
+[ExcludeFromViewRegistration]
 [System.Diagnostics.DebuggerDisplay("MainWindow: {ToString(),nq}")]
 public sealed partial class MainWindow : ReactiveWindow<MainViewModel>
 {

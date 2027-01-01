@@ -21,6 +21,8 @@ public sealed class OverviewViewModel : PageViewModel
     public IReadOnlyList<FeatureViewModel> Features { get; } =
     [
         new("RoutedViewHost shell navigation"),
+        new("RoutedNavigationPage and the reactive page base classes"),
+        new("ViewLocatorDataTemplate views in any control"),
         new("ViewModelViewHost contracts and automatic item templates"),
         new("ReactiveUI Bind, OneWayBind, and Avalonia compiled bindings"),
         new("ReactiveCommand can-execute, async execution, and failures"),

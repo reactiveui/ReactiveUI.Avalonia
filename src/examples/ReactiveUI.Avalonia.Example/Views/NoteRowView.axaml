@@ -1,0 +1,12 @@
+<rxui:ReactiveUserControl
+    x:Class="ReactiveUI.Avalonia.Example.Views.NoteRowView"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:rxui="using:ReactiveUI.Avalonia"
+    xmlns:vm="using:ReactiveUI.Avalonia.Example.ViewModels"
+    x:DataType="vm:NoteViewModel">
+    <StackPanel Spacing="4">
+        <TextBlock FontWeight="SemiBold" Text="{Binding Title}" />
+        <TextBlock Text="{Binding Text}" TextTrimming="CharacterEllipsis" />
+    </StackPanel>
+</rxui:ReactiveUserControl>

@@ -4,10 +4,12 @@
 
 using System.Diagnostics.CodeAnalysis;
 using ReactiveUI.Avalonia.Example.ViewModels;
+using ReactiveUI.Binding;
 
 namespace ReactiveUI.Avalonia.Example.Views;
 
 /// <summary>A contracted metric card view for performance metrics.</summary>
+[ViewContract("performance")]
 public sealed partial class PerformanceMetricCardView : ReactiveUserControl<MetricCardViewModel>
 {
     /// <summary>Initializes a new instance of the <see cref="PerformanceMetricCardView"/> class.</summary>

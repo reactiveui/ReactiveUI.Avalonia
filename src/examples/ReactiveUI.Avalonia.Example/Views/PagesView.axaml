@@ -1,0 +1,25 @@
+<rxui:ReactiveUserControl
+    x:Class="ReactiveUI.Avalonia.Example.Views.PagesView"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:rxui="using:ReactiveUI.Avalonia"
+    xmlns:views="using:ReactiveUI.Avalonia.Example.Views"
+    xmlns:vm="using:ReactiveUI.Avalonia.Example.ViewModels"
+    x:DataType="vm:PagesViewModel">
+    <DockPanel Margin="40">
+        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,20" Spacing="8">
+            <TextBlock Classes="eyebrow" Text="PAGES" />
+            <TextBlock Classes="title" Text="{Binding Title}" />
+            <TextBlock Classes="subtitle" Text="{Binding Summary}" />
+        </StackPanel>
+
+        <!-- The host sends the system back button to the pages. It makes a page its own data context, so bind through the view. -->
+        <Border Classes="panel" Padding="0" ClipToBounds="True">
+            <PageNavigationHost x:Name="PageHost">
+                <PageNavigationHost.Page>
+                    <views:PagesShell ViewModel="{Binding $parent[views:PagesView].ViewModel}" />
+                </PageNavigationHost.Page>
+            </PageNavigationHost>
+        </Border>
+    </DockPanel>
+</rxui:ReactiveUserControl>
